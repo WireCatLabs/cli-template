@@ -1,5 +1,5 @@
 import { fakeApi, graphqlFake, sampleOf } from "@wirecat/cli-base/codegen"
-import { manifestBaseUrl } from "@wirecat/cli-core/cli"
+import { manifestBaseUrl } from "@wirecat/cli-core"
 import { API } from "../config.js"
 import { definitions } from "../generated/definitions.js"
 import { VERIFY } from "../generated/wirecat-config.js"

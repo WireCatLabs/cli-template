@@ -1,5 +1,4 @@
-import { type IngestReceipt, ingestLines, jsonlLines } from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import { type IngestReceipt, ingestLines, jsonlLines, type MessageStore } from "@wirecat/cli-core"
 import type { Comment } from "./comments.js"
 
 // SAMPLE: a comment has no table of its own, so it is a `custom:` record. Map your service's invoices, payments,

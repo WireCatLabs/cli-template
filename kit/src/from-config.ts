@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises"
 import { registerHooks, stripTypeScriptTypes } from "node:module"
 import { resolve } from "node:path"
 import { pathToFileURL } from "node:url"
-import { type CliConfig, parseCliConfig } from "@wirecat/cli-core/manifest"
+import { type CliConfig, parseCliConfig } from "@wirecat/cli-core"
 import type { NewArgs } from "./new.js"
 
 /** `pending`: what `new` keeps in the config for later and does not build from yet. */

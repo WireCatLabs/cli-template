@@ -9,7 +9,7 @@ import { io, read, removeTempDirs, tempDir } from "./fixture.js"
 
 afterAll(removeTempDirs)
 
-const CONFIG = `import { defineCli } from "@wirecat/cli-core/manifest"
+const CONFIG = `import { defineCli } from "@wirecat/cli-core"
 
 type Preset = "token"
 const preset: Preset = "token"

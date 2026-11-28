@@ -2,15 +2,14 @@ import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { memoryKeyring } from "@wirecat/cli-base"
-import { contentSourceFromManifest, contentWriterFromManifest } from "@wirecat/cli-core/content"
+import { contentSourceFromManifest, contentWriterFromManifest, type MessageStore, openStore } from "@wirecat/cli-core"
 import {
   type ContentManifestFake,
   contentManifestFake,
   contentSourceContract,
   contentSyncContract,
   contentWriteContract,
-} from "@wirecat/cli-core/content/testing"
-import { type MessageStore, openStore } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core/testing"
 import { Command } from "commander"
 import { afterEach, describe, expect, it } from "vitest"
 import { API } from "./config.js"

@@ -1,4 +1,4 @@
-import type { Pacer } from "@wirecat/cli-core/sends"
+import type { Pacer } from "@wirecat/cli-core"
 import * as v from "valibot"
 import { expect, it } from "vitest"
 import { FAKE_TOKEN, fakeComments } from "../testing/fake-comments.js"

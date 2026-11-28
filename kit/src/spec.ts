@@ -100,8 +100,8 @@ export const withApiCommand = (text: string): string =>
 export const withApiPermissions = (text: string, service = "Example Comments"): string =>
   [
     [
-      'import { type Configuration, commandPermissions, settingsFor } from "@wirecat/cli-core/cli"\n',
-      'import {\n  type Configuration,\n  commandPermissions,\n  serviceApiOperations,\n  serviceApiPermissions,\n  settingsFor,\n} from "@wirecat/cli-core/cli"\nimport * as manifest from "./generated/manifest.js"\n',
+      'import { type Configuration, commandPermissions, settingsFor } from "@wirecat/cli-core"\n',
+      'import {\n  type Configuration,\n  commandPermissions,\n  serviceApiOperations,\n  serviceApiPermissions,\n  settingsFor,\n} from "@wirecat/cli-core"\nimport * as manifest from "./generated/manifest.js"\n',
     ],
     [
       "export const permissions = commandPermissions()\n",

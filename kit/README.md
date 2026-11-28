@@ -70,7 +70,7 @@ npx @wirecat/cli-template new poke-cli --preset generic --owner example --sign-i
 `--from-config wirecat.config.ts` takes the answers from one file instead of flags, and the CLI keeps it:
 
 ```ts
-import { defineCli } from "@wirecat/cli-core/manifest"
+import { defineCli } from "@wirecat/cli-core"
 
 export default defineCli({
   identity: { command: "acme", package: "@wirecat/acme-cli", prefix: "WCACME", service: "Acme", owner: "WireCatLabs" },

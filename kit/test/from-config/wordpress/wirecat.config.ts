@@ -1,4 +1,4 @@
-import { defineCli } from "@wirecat/cli-core/manifest"
+import { defineCli } from "@wirecat/cli-core"
 
 // WordPress's posts and pages: every status, sorted by id to list and by change time to sync.
 const STATUSES = "publish,future,draft,pending,private,trash"

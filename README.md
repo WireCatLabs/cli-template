@@ -72,7 +72,7 @@ records map to people, companies and deals. `new` builds the CLI from it, and th
 to edit.
 
 ```ts
-import { defineCli } from "@wirecat/cli-core/manifest"
+import { defineCli } from "@wirecat/cli-core"
 
 export default defineCli({
   identity: { command: "acme", package: "@wirecat/acme-cli", prefix: "WCACME", service: "Acme", owner: "WireCatLabs" },
@@ -94,7 +94,7 @@ In a terminal, `new` asks for the answers the config does not hold, such as the 
 agent passes them as flags, listed in the [kit reference](kit/README.md#new-name). Outside WireCat, use your own
 scope in `package` and your own name in `owner`. This path needs a real account and its token, since
 `session start` checks the token against the service. The shape of `source` is `CrmManifest` in
-`@wirecat/cli-core/manifest`.
+`@wirecat/cli-core`.
 
 ## Why a CLI and MCP
 

@@ -2,7 +2,7 @@ import { createReadStream, mkdtempSync } from "node:fs"
 import { writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { afterEach, expect, it } from "vitest"
 import { commentLines, importRecords } from "./sample/records.js"
 

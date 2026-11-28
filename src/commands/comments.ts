@@ -3,7 +3,12 @@ import { annotate } from "@wirecat/cli-base/commands"
 import {
   answerEntity,
   commandPath,
+  guardedWrite,
+  guardFor,
   itemOf,
+  keyedGuard,
+  levelFor,
+  newOperationId,
   outputFor,
   pagedList,
   pageOf,
@@ -15,8 +20,7 @@ import {
   terminalAsker,
   withPaging,
   withQuery,
-} from "@wirecat/cli-core/cli"
-import { guardedWrite, guardFor, keyedGuard, levelFor, newOperationId } from "@wirecat/cli-core/sends"
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { permissions } from "../config.js"
 import { contextOf, withService } from "../context.js"

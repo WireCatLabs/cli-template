@@ -1,4 +1,4 @@
-import { defineCli } from "@wirecat/cli-core/manifest"
+import { defineCli } from "@wirecat/cli-core"
 
 export default defineCli({
   identity: { command: "acme", package: "@example/acme-cli", prefix: "WCACME", service: "Acme", owner: "example" },

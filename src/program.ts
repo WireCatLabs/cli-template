@@ -3,6 +3,7 @@ import { resolvePaths } from "@wirecat/cli-base"
 import {
   appDoctorCommand,
   appMcpCommand,
+  appUpdate,
   commandsCommand,
   configCommand,
   createProgram as createSharedProgram,
@@ -15,8 +16,7 @@ import {
   runsCommand,
   skillCommand,
   upgradeCommand,
-} from "@wirecat/cli-core/cli"
-import { appUpdate } from "@wirecat/cli-core/update"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { commentsCommand } from "./commands/comments.js"
 import { sessionCommand } from "./commands/session.js"

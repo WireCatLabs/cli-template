@@ -4,11 +4,11 @@ import { fakeApi, sampleOf } from "@wirecat/cli-base/codegen"
 import {
   apiFlagOf,
   manifestBaseUrl,
+  pacePathFor,
   type ServiceApiManifest,
   sendsBytes,
   serviceApiOperations,
-} from "@wirecat/cli-core/cli"
-import { pacePathFor } from "@wirecat/cli-core/sends"
+} from "@wirecat/cli-core"
 import { afterEach, expect, it } from "vitest"
 import { API } from "./config.js"
 import { definitions } from "./generated/definitions.js"

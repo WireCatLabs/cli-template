@@ -1,9 +1,17 @@
 import { CliError } from "@wirecat/cli-base"
 import { retrying } from "@wirecat/cli-base/http"
-import { openAppStore, recalledAccount, serviceApiCall } from "@wirecat/cli-core/cli"
-import { crmSourceFromManifest } from "@wirecat/cli-core/crm"
-import { addCrmCommands, type CrmAccountOptions, type CrmRun, openCrmStore } from "@wirecat/cli-core/crm/cli"
-import { Pacer, pacePathFor } from "@wirecat/cli-core/sends"
+import {
+  addCrmCommands,
+  type CrmAccountOptions,
+  type CrmRun,
+  crmSourceFromManifest,
+  openAppStore,
+  openCrmStore,
+  Pacer,
+  pacePathFor,
+  recalledAccount,
+  serviceApiCall,
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { API, configuration } from "../config.js"
 import { contextOf, PACE, tokenOf } from "../context.js"
