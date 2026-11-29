@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { memoryKeyring } from "@wirecat/cli-base"
-import { contentManifestFake } from "@wirecat/cli-core/content/testing"
+import { contentManifestFake } from "@wirecat/cli-core/testing"
 import { expect, it } from "vitest"
 import { API } from "./config.js"
 import { SOURCE } from "./generated/wirecat-config.js"

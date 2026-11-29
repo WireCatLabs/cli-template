@@ -1,5 +1,5 @@
 import { brokenKeyring, memoryKeyring } from "@wirecat/cli-base"
-import { ProfileTokenStore } from "@wirecat/cli-core/cli"
+import { ProfileTokenStore } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { IDENTITY } from "../identity.js"
 import { FAKE_TOKEN, fakeComments } from "../testing/fake-comments.js"

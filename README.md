@@ -72,7 +72,7 @@ records map to people, companies and deals. `new` builds the CLI from it, and th
 to edit.
 
 ```ts
-import { defineCli } from "@wirecat/cli-core/manifest"
+import { defineCli } from "@wirecat/cli-core"
 
 export default defineCli({
   identity: { command: "acme", package: "@wirecat/acme-cli", prefix: "WCACME", service: "Acme", owner: "WireCatLabs" },
@@ -94,7 +94,7 @@ In a terminal, `new` asks for the answers the config does not hold, such as the 
 agent passes them as flags, listed in the [kit reference](kit/README.md#new-name). Outside WireCat, use your own
 scope in `package` and your own name in `owner`. This path needs a real account and its token, since
 `session start` checks the token against the service. The shape of `source` is `CrmManifest` in
-`@wirecat/cli-core/manifest`.
+`@wirecat/cli-core`.
 
 ## Why a CLI and MCP
 
@@ -281,6 +281,23 @@ changed it offers to merge the change, take the template's file, skip it or show
 each file would get and writes nothing. The files that are yours from the start, such as your commands in
 `src/commands/`, `README.md` and `package.json`, are never touched. The details are in the
 [kit reference](kit/README.md#upgrade).
+
+## cli-core's types come from its `-dev` release
+
+The `@wirecat/cli-core` version your users install has no type files. Each cli-core release also publishes the same
+code with them as `X.Y.Z-dev`. A CLI made from this template pins `X.Y.Z` in `package.json` and overrides it in
+`pnpm-workspace.yaml`:
+
+```yaml
+overrides:
+  "@wirecat/cli-core": X.Y.Z-dev
+```
+
+pnpm reads `pnpm-workspace.yaml` only in the project it installs, and npm and Bun never read it, so your checkout
+gets the types and your users get the lean `X.Y.Z`. Without the line, `pnpm typecheck` fails with TS7016, "Could not find a declaration file for
+module '@wirecat/cli-core'". Add the line and run `pnpm install`. `npx cli-dev adopt <x.y.z>` moves the pin and the
+override together, and `pnpm version:check` fails when they disagree
+([WC-TOOL-21](node_modules/@wirecat/cli-base/docs/standards/toolchain.md)).
 
 ## Publishing outside WireCat
 

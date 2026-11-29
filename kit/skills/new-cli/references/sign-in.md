@@ -6,7 +6,7 @@ WC-SECR-24). A gap in the shared command is fixed in cli-core.
 
 ## A token or key
 
-The template's `src/commands/session.ts` is cli-core's `tokenSessionCommand` from `@wirecat/cli-core/cli`. Give it:
+The template's `src/commands/session.ts` is cli-core's `tokenSessionCommand` from `@wirecat/cli-core`. Give it:
 
 - `verify`: one call that asks the service whose the token is. It returns `id`, which names the account, and
   `account`, which `session start` and `session status --check` show.
@@ -21,7 +21,7 @@ With `auth.verify` in `wirecat.config.ts`, `new` writes the same command with `m
 ## Sign-in in the browser (OAuth)
 
 Switch `src/commands/session.ts` to cli-core's `oauthSessionCommand`, with `oauthPreset` and `oauthFlowOf` from
-`@wirecat/cli-core/cli`. It signs in with PKCE on the loopback, checks the account before it keeps the tokens, and
+`@wirecat/cli-core`. It signs in with PKCE on the loopback, checks the account before it keeps the tokens, and
 refreshes them under one lock (WC-SECR-22). Give it:
 
 - `providerId` and `service`: the preset's `id` and `name`.

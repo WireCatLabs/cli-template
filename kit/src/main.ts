@@ -19,7 +19,7 @@ new asks for every missing answer in a terminal; without one, a missing answer i
   --spec-url <url>      download the service's OpenAPI 3 or Swagger 2.0 description, JSON or YAML, for the api group;
                         with --spec graphql, ask that endpoint for its schema; https only, or http from localhost
   --from-config <file>  take the names, the API description's URL, the sign-in and the category from a
-                        wirecat.config.ts (defineCli from @wirecat/cli-core/manifest), and copy it into the CLI with
+                        wirecat.config.ts (defineCli from @wirecat/cli-core), and copy it into the CLI with
                         pnpm source:check; leave out <name> and the flags it sets
   --preset generic      for a CLI outside WireCat: only <name> and --owner are needed, the command word is <name>
                         without -cli, the package @<owner>/<name>, and the other answers neutral defaults; any flag

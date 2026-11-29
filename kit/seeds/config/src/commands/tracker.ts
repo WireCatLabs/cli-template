@@ -1,10 +1,16 @@
 import { CliError } from "@wirecat/cli-base"
 import { retrying } from "@wirecat/cli-base/http"
-import { recalledAccount, serviceApiCall } from "@wirecat/cli-core/cli"
-import { openCrmStore } from "@wirecat/cli-core/crm/cli"
-import { Pacer, pacePathFor } from "@wirecat/cli-core/sends"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import { addTrackerCommands, type TrackerRun, trackerSourceFromManifest } from "@wirecat/cli-core/tracker"
+import {
+  addTrackerCommands,
+  type MessageStore,
+  openCrmStore,
+  Pacer,
+  pacePathFor,
+  recalledAccount,
+  serviceApiCall,
+  type TrackerRun,
+  trackerSourceFromManifest,
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { API } from "../config.js"
 import { contextOf, PACE, tokenOf } from "../context.js"
@@ -14,9 +20,9 @@ import { serviceFetch } from "./api.js"
 
 // A tracker's items are not a kind the shared search reads yet, so the store gets no provider entry.
 const openStore = async (env: NodeJS.ProcessEnv, { readOnly = false } = {}): Promise<MessageStore> => {
-  const { ensureSqlite } = await import("@wirecat/cli-core/sqlite-runtime")
+  const { ensureSqlite } = await import("@wirecat/cli-core/start")
   await ensureSqlite()
-  const { openStore: open, storePath } = await import("@wirecat/cli-core/store")
+  const { openStore: open, storePath } = await import("@wirecat/cli-core")
   return open({
     path: storePath(env),
     env,

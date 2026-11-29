@@ -120,7 +120,7 @@ describe("the packed bin", () => {
     ['prefix: "WCACME", extra: (await import("./helper.ts")).x', "keep the config in one file; it imports ./helper.ts"],
   ])("checks a typed --from-config file with the kit's own cli-core (%s)", (prefix, error) => {
     const cwd = tempDir("packed-config")
-    const config = `import { defineCli } from "@wirecat/cli-core/manifest"
+    const config = `import { defineCli } from "@wirecat/cli-core"
 
 const kind: "openapi" = "openapi"
 

@@ -1,5 +1,5 @@
 import type { ManifestIdentity } from "@wirecat/cli-base/wcat/manifest"
-import type { AppIdentity } from "@wirecat/cli-core/cli"
+import type { AppIdentity } from "@wirecat/cli-core"
 import { VERSION } from "./version.js"
 
 // SAMPLE: your service's name, as the sign-in, the MCP server and an offline refusal say it.

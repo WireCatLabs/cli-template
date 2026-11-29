@@ -1,15 +1,19 @@
 import { CliError } from "@wirecat/cli-base"
 import { retrying } from "@wirecat/cli-base/http"
-import { baseContext, recalledAccount, serviceApiCall, serviceApiWriter } from "@wirecat/cli-core/cli"
 import {
   addContentCommands,
+  baseContext,
   type ContentRun,
   contentSourceFromManifest,
   contentWriterFromManifest,
-} from "@wirecat/cli-core/content"
-import { openCrmStore } from "@wirecat/cli-core/crm/cli"
-import { Pacer, pacePathFor } from "@wirecat/cli-core/sends"
-import type { MessageStore } from "@wirecat/cli-core/store"
+  type MessageStore,
+  openCrmStore,
+  Pacer,
+  pacePathFor,
+  recalledAccount,
+  serviceApiCall,
+  serviceApiWriter,
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { API, configuration } from "../config.js"
 import { contextOf, PACE, tokenOf } from "../context.js"
@@ -19,9 +23,9 @@ import { API_OPTIONS, serviceFetch, siteOf } from "./api.js"
 
 // Posts are not a kind the shared search reads yet, so the store gets no provider entry.
 const openStore = async (env: NodeJS.ProcessEnv, { readOnly = false } = {}): Promise<MessageStore> => {
-  const { ensureSqlite } = await import("@wirecat/cli-core/sqlite-runtime")
+  const { ensureSqlite } = await import("@wirecat/cli-core/start")
   await ensureSqlite()
-  const { openStore: open, storePath } = await import("@wirecat/cli-core/store")
+  const { openStore: open, storePath } = await import("@wirecat/cli-core")
   return open({
     path: storePath(env),
     env,

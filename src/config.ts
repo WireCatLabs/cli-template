@@ -1,4 +1,4 @@
-import { type Configuration, commandPermissions, settingsFor } from "@wirecat/cli-core/cli"
+import { type Configuration, commandPermissions, settingsFor } from "@wirecat/cli-core"
 import { IDENTITY } from "./identity.js"
 
 /** Each command is checked against its own path (`notes.list`); add the keys a command checks inside itself. */

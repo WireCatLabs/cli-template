@@ -12,7 +12,8 @@ const CONTEXT = "src/context.ts"
 const withoutSampleContext = (text: string): string => {
   const kept = each(CONTEXT, text, [
     ["  type EventSink,\n", ""],
-    ['import { Pacer, pacePathFor } from "@wirecat/cli-core/sends"\n', ""],
+    ["  Pacer,\n", ""],
+    ["  pacePathFor,\n", ""],
     [/^import \{ type CommentsService, commentsService \} from "\.\/sample\/comments\.js"\n/m, ""],
     [/^import \{ transport \} from "\.\/sample\/transport\.js"\n/m, ""],
   ])
@@ -156,7 +157,7 @@ const withSiteHarness = (text: string): string =>
   each(HARNESS, text, [
     [
       'import { FAKE_API_TOKEN as FAKE_TOKEN, fakeServiceApi } from "./fake-api.js"\n',
-      'import { ProfileTokenStore } from "@wirecat/cli-core/cli"\nimport { IDENTITY } from "../identity.js"\n' +
+      'import { ProfileTokenStore } from "@wirecat/cli-core"\nimport { IDENTITY } from "../identity.js"\n' +
         'import { FAKE_API_TOKEN as FAKE_TOKEN, FAKE_SITE, fakeServiceApi } from "./fake-api.js"\n',
     ],
     [
@@ -362,7 +363,7 @@ export const withContentPermissions = (text: string, service: string, wordpress:
   each("src/config.ts", text, [
     [
       'import * as manifest from "./generated/manifest.js"\n',
-      'import { CONTENT_WRITE_DEFAULTS, CONTENT_WRITE_KEYS, contentAlsoChecks } from "@wirecat/cli-core/content"\n' +
+      'import { CONTENT_WRITE_DEFAULTS, CONTENT_WRITE_KEYS, contentAlsoChecks } from "@wirecat/cli-core"\n' +
         'import * as manifest from "./generated/manifest.js"\nimport { SOURCE } from "./generated/wirecat-config.js"\n',
     ],
     [
