@@ -5,6 +5,31 @@ Notable changes to `@wirecat/cli-template`. One section per version, newest firs
 
 <!-- cspell:words bitrix clawhub gcal katex openclaw smol whatsapp -->
 
+## 0.39.0 — 29.11.2026
+
+### Added
+
+- **A new CLI gets cli-core's types from its `-dev` release.** `pnpm-workspace.yaml` overrides `@wirecat/cli-core` to
+  the pinned version plus `-dev`, the same code with its type files, which only this checkout installs; users keep the
+  lean package. Without it `pnpm typecheck` fails with TS7016
+  ([README](README.md#cli-cores-types-come-from-its--dev-release)).
+
+### Changed — may break callers
+
+- **Built on cli-core 3.0.0 and cli-base 2.1.1.** A new CLI imports cli-core from its seven entries only: `.`,
+  `./start`, `./mcp`, `./documents`, `./mail`, `./testing` and `./preload`. An import such as
+  `@wirecat/cli-core/cli`, `/store` or `/crm/testing` stops resolving: take the name from `@wirecat/cli-core`, or
+  from `@wirecat/cli-core/testing` for a fake or a contract. `pnpm-workspace.yaml` overrides cli-core to `3.0.0-dev`
+  for its types. A CLI made from the template moves with every other WireCat CLI.
+- `new --category notes` names files-cli as the reference CLI, and a new CLI's parity groups list `wcat`, because memo became `wcat` and its notes moved to `files`.
+
+### Fixed
+
+- A new CLI's pages open with what the reader gets instead of "This page…": the start page, installation, usage,
+  settings and security. Its troubleshooting page starts from the symptom, then what happened, the ways to fix it, how
+  to check the fix and where to ask.
+- `new` finds cli-base's standards pages through its `package.json`, so it keeps working when cli-base's entry moves into `dist/bundle/`.
+
 ## 0.38.0 — 27.11.2026
 
 ### Changed — may break callers
