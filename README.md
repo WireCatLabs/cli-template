@@ -260,8 +260,9 @@ Checked on the tools' own pages in November 2026. "Not documented" means the pag
   services without an OpenAPI description (Bitrix24's RPC methods, for example) are code you write, with cli-core's
   helpers. The CLI signs in with a token by default, through cli-core's `tokenSessionCommand`. For OAuth, switch
   `src/commands/session.ts` to cli-core's `oauthSessionCommand`.
-- **A config covers `crm`, `tracker` and `content` today.** A tracker needs a GraphQL schema, not an OpenAPI
-  description. Other categories need their source written by hand.
+- **A config covers `crm`, `tracker` and `content` today.** A tracker from a config needs a GraphQL schema, not an
+  OpenAPI description; a tracker over REST starts without a config and writes its source by hand. Other categories
+  need their source written by hand.
 - **The live check needs a test account.** WireCat's own CLIs need it before every release. A CLI made with
   `--preset generic` may skip it, and you then release without proof the CLI works against the real service.
 - **One base URL.** The api group calls one base URL, and the generator stops on a keyword it does not understand, so
