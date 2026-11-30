@@ -5,6 +5,27 @@ Notable changes to `@wirecat/cli-template`. One section per version, newest firs
 
 <!-- cspell:words bitrix clawhub gcal katex openclaw smol whatsapp -->
 
+## 0.41.0 — 30.11.2026
+
+### Added
+
+- **`store migrate`, `store info` and `store recover` in every CLI made from the template** (`clidev store migrate`
+  here). A search that finds the local store behind the build says to run `<cli> store migrate`, and the skeleton had
+  no such command. A damaged store now names `<cli> store recover`.
+
+### Changed — may break callers
+
+- **cli-base 3.1.4 and cli-core 3.6.3.** A CLI made from the template starts on them. A search never writes to the
+  store, `--quick` is a vocabulary flag, and removing the last sign-in from a credentials file deletes the file. The
+  audit's shared differences due on 2026-11-27 are reviewed, so `audit --family` keeps passing after 2026-12-11.
+
+### Fixed
+
+- **A read-only open no longer builds indexes**, so the first search after an upgrade reads the store as it is.
+- **cli-base 3.1.5.** A CLI made from the template starts on it. The audit's shared differences due in December are
+  reviewed, so `audit --family` keeps passing after 2026-12-16. The template's own `meeting-project.stale` reason
+  difference is gone too: every published CLI now gives `conflict`, as the template does (measured 2026-11-30).
+
 ## 0.40.0 — 29.11.2026
 
 ### Changed — may break callers
