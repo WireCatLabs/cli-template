@@ -13,6 +13,7 @@ picked by the first question of the [design interview](skills/design-interview/S
 | meetings | [zoom-cli](https://github.com/WireCatLabs/zoom-cli) |
 | notes | [files-cli](https://github.com/WireCatLabs/files-cli) |
 | CRM | [bitrix24-cli](https://github.com/WireCatLabs/bitrix24-cli) |
+| tracker | [linear-cli](https://github.com/WireCatLabs/linear-cli), built from its `wirecat.config.ts` over Linear's GraphQL schema |
 | other | none of its own yet: pick the nearest one with the owner |
 
 The categories follow cli-core's
@@ -33,6 +34,13 @@ its records to cli-core:
 - **Deals, leads, contacts and companies** go through cli-core's CRM port, `@wirecat/cli-core`: the CLI implements
   [`CrmSource`](https://github.com/WireCatLabs/cli-core/blob/9386f17657656b59911417ff39327f1e6a7fcede/src/crm/source.ts#L33) and
   [`syncCrm`](https://github.com/WireCatLabs/cli-core/blob/9386f17657656b59911417ff39327f1e6a7fcede/src/crm/sync.ts#L314) keeps the store in step, as bitrix24-cli does.
+- **Issues, projects and comments** go through cli-core's tracker port. A config with a GraphQL schema builds the
+  source, as in linear-cli. A tracker over a REST API, such as GitHub's, starts with
+  `new --category tracker --spec openapi` and no config: `new` gives the `api` group from the OpenAPI description,
+  and the CLI writes its own
+  [`TrackerSource`](https://github.com/WireCatLabs/cli-core/blob/5c8c0fdf794514b812a7518f037e0023d35a295d/src/tracker/source.ts#L45)
+  for [`syncTracker`](https://github.com/WireCatLabs/cli-core/blob/5c8c0fdf794514b812a7518f037e0023d35a295d/src/tracker/sync.ts#L285)
+  and runs cli-core's `trackerSourceContract` over its own fake.
 - **Other structured records**, such as invoices, payments or a service's own objects, go through the records
   envelope: [`ingest`](https://github.com/WireCatLabs/cli-core/blob/9386f17657656b59911417ff39327f1e6a7fcede/src/services/ingest.ts#L57) from `@wirecat/cli-core`, checked against
   `@wirecat/cli-core/schemas/records-envelope.v1.schema.json`. `invoice`, `payment`, `person`, `organization` and

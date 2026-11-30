@@ -106,7 +106,7 @@ read before the CLI has `node_modules`: its import resolves to the kit's own cli
   `users list|show`, read live. A function in `source` stops `pnpm generate`: the source is written out as JSON, so
   code goes into the hooks module. A `tracker` source gets
   `src/commands/tracker.ts` in its place: cli-core's tracker commands (`sync`, `issues`, `projects`…) over
-  `trackerSourceFromManifest`, usually with `spec: { kind: "graphql", from: "<endpoint>" }`. `new` asks the endpoint
+  `trackerSourceFromManifest`, only with `spec: { kind: "graphql", from: "<endpoint>" }`. `new` asks the endpoint
   for its schema by introspection; a GraphQL schema names no sign-in, so the header the key travels in is `auth` in
   `scripts/generate.ts`, the sample's `Authorization` until you check the service's documentation.
 - Tests come with them: `src/commands/session.test.ts` signs in against a fake of the API, and
