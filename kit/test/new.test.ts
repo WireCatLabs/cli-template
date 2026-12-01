@@ -479,6 +479,8 @@ describe("new from this repository", () => {
         join(bin, "gh"),
         [
           "#!/bin/sh",
+          // The script pipes the ruleset into gh; a fake that exits unread fails it with EPIPE.
+          "cat > /dev/null",
           `echo "$*" >> '${calls}'`,
           'case "$*" in',
           '  "repo view"*) exit 1 ;;',
