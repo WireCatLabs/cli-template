@@ -8,12 +8,11 @@
 // It uses your gh login and reads no secret. npm trusted publishing is set on npmjs.com after the first publish
 // (bin/release --first), which says how.
 import { execFileSync } from "node:child_process"
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { createInterface } from "node:readline/promises"
 
 const ROOT = resolve(import.meta.dirname, "..")
-const PACKAGE_JSON = join(ROOT, "package.json")
 const KIT = join(ROOT, "kit")
 const REPO = "WireCatLabs/clidev-cli"
 
@@ -87,13 +86,13 @@ const main = async () => {
     return
   }
   if (existsSync(KIT)) fail("this is cli-template itself; run it in a CLI made from it")
-  const { description = "" } = JSON.parse(readFileSync(PACKAGE_JSON, "utf8"))
-  if (git("status", "--porcelain")) fail("commit or stash the working tree first")
+  // Only main is pushed, so any worktree of the CLI will do, whatever it has checked out or left uncommitted.
   try {
-    git("rev-parse", "--verify", "main")
+    git("rev-parse", "--verify", "-q", "main")
   } catch {
     fail("main has no commit yet: commit the new CLI first, then run this again")
   }
+  const { description = "" } = JSON.parse(git("show", "main:package.json"))
 
   process.stdout.write(
     [
@@ -116,20 +115,21 @@ const main = async () => {
     return
   }
 
+  const addOrigin = () => {
+    if (!git("remote").split("\n").includes("origin")) git("remote", "add", "origin", `https://github.com/${REPO}.git`)
+  }
   if (ghOk(["repo", "view", REPO])) {
     process.stdout.write(`${REPO} exists, not created\n`)
-    try {
-      git("remote", "get-url", "origin")
-    } catch {
-      git("remote", "add", "origin", `https://github.com/${REPO}.git`)
-    }
+    addOrigin()
     if (!git("ls-remote", "origin", "main")) {
       git("push", "-q", "-u", "origin", "main")
       process.stdout.write("main pushed\n")
     }
   } else {
-    // --push would send the branch checked out, which on a feature branch becomes the default and takes the ruleset.
-    gh(["repo", "create", REPO, "--public", "--description", description, "--source", ROOT, "--remote", "origin"])
+    // No --source: gh takes no git worktree (its .git is a file) as a repository. No --push either: it would send the
+    // branch checked out, which on a feature branch becomes the default and takes the ruleset.
+    gh(["repo", "create", REPO, "--public", "--description", description])
+    addOrigin()
     git("push", "-q", "-u", "origin", "main")
     process.stdout.write(`${REPO} created and main pushed\n`)
   }

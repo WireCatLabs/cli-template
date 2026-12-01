@@ -33,7 +33,8 @@ environment prefix is one the service's own tools read, such as `NOTION_`, it ma
 The steps run the owner's scripts the CLI gets, each one readable file that prints its plan and asks first:
 
 - `bin/setup-github` creates the public repository, main's ruleset with the checks `cli-dev repo-check` requires,
-  and the npm environment limited to main. A step already done is skipped.
+  and the npm environment limited to main. A step already done is skipped. It pushes `main` and runs from any
+  worktree of the CLI, whatever that worktree has checked out or left uncommitted.
 - `bin/release --first` publishes the first version from the owner's computer, then says how to set npm trusted
   publishing.
 - `bin/live <keyring account>` runs `scripts/live.sh` against a test account. It prints the script's `# Needs:`

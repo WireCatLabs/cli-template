@@ -55,6 +55,8 @@ constraint becomes a request the server refuses. For each problem it lists:
 
 - add a patch to `PATCHES` in `scripts/spec-model.ts`, with the reason from the documentation, such as a body type
   the service really accepts, or the path item without an operation the CLI cannot send;
+- or list in `scripts/spec-model.ts` what the CLI leaves out: `METHODS` keeps only those HTTP methods (`["get"]` for a
+  read-only CLI), `SKIP_CONTENT_TYPES` drops an operation whose body takes only such types (a `text/plain` upload);
 - or set the matching option in `scripts/generate.ts`: `overrides` for a POST that deletes, `names` for a command
   name that comes out wrong, `permissions` for the fields that delete, `auth` for a missing or wrong sign-in.
 
