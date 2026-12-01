@@ -78,6 +78,9 @@ For each item on the gap list: a pull request in cli-core or cli-base, with test
 needs it on npm (batch with what is already merged; announce as cli-core's
 [COORDINATION.md](https://github.com/WireCatLabs/cli-core/blob/main/docs/dev/COORDINATION.md) says). The CLI pins the
 exact version. A gap found later in the build goes the same way: stop, fix it in the shared package, then go on.
+A merged change the CLI needs → release the package now (a patch), as its release captain, also at night. Never work
+around it in the CLI: on 2026-12-01 a CLI dropped a flag and added lint overrides for 3.5 hours while the cli-base
+change it needed waited for a release.
 Bump the CLI to the latest cli-core and cli-base as its first commit; `pnpm deps:check` must pass.
 
 ## 4. Spec and generate
@@ -178,7 +181,17 @@ cli-core does not seed it.
   (one owns `src/commands/` and its tests, the other the source and its fake, for example). Two agents writing the
   same file overwrite each other: notion-cli ended up with two fakes that way. The reviewer is a third agent and only
   reads.
-- Heavy commands one at a time: `flock ~/.cache/wirecat-heavy.lock sh -c 'free -g && <command>'`.
+- **One fresh agent per pull request.** Re-task an agent by message only for a follow-up in the same files. Each
+  builder keeps a `HANDOFF.md` in its scratch folder (what is done, what is uncommitted, the next command), so a new
+  agent can take over.
+- Heavy commands one at a time, through `/home/leemour/.claude/bin/heavy <command>` (it takes the machine-wide lock,
+  shows the queue and writes the exit code to the log it names; read that log, not a background task file).
+- Edit files with the Edit or Write tool, never with `python3 - <<EOF`, `sed -i` or `perl -pi` rewrites. Never
+  `rm -rf` (least of all with a glob); make a new temp folder instead. Both can trip a safety prompt that holds the
+  agent until someone answers, even in bypass mode.
+- Wait for CI with `/home/leemour/.claude/bin/wait-checks <repo>#<pr>` in the foreground. Foreground `sleep` is
+  blocked: use `timeout 280 sh -c 'until <check>; do sleep 5; done'`. `gh pr view` has no `isInMergeQueue`; use
+  `gh api graphql` with `mergeQueueEntry`. Quote globs for zsh: `--include='*.ts'`.
 - Never delete: list it in `CLEANUP.md`. Never kill a process by name.
 - Plans, research and the journal stay private; the public repository gets synthetic data only.
 
