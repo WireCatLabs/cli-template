@@ -58,7 +58,10 @@ export const keptOperations = (
       }
       return true
     })
-    return kept.some(([key]) => HTTP_METHODS.includes(key)) ? [[path, Object.fromEntries(kept)]] : []
+    const isMethod = ([key]: [string, unknown]) => HTTP_METHODS.includes(key)
+    // A path item that had no operation stays, so the generator still stops on it.
+    const emptied = Object.entries(item).some(isMethod) && !kept.some(isMethod)
+    return emptied ? [] : [[path, Object.fromEntries(kept)]]
   })
   return {
     document: { ...document, paths: Object.fromEntries(paths) },

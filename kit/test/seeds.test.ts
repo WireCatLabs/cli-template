@@ -73,15 +73,19 @@ it("openapi: keeps only the methods asked for, and leaves out a body the generat
       "/issues": { parameters: [{ name: "q", in: "query" }], get: {}, post: text("application/json") },
       "/markdown": { post: text("application/json") },
       "/markdown/raw": { post: text("text/plain") },
+      "/ref": { $ref: "#/components/pathItems/x" },
     },
   }
 
   const reads = keptOperations(document, ["get"])
-  expect(reads.document.paths).toEqual({ "/issues": { parameters: [{ name: "q", in: "query" }], get: {} } })
+  expect(reads.document.paths).toEqual({
+    "/issues": { parameters: [{ name: "q", in: "query" }], get: {} },
+    "/ref": { $ref: "#/components/pathItems/x" },
+  })
   expect(reads.notes).toEqual(["left out 3 operations whose method is not get"])
 
   const writes = keptOperations(document, ["get", "post"], ["text/plain"])
-  expect(Object.keys(writes.document.paths)).toEqual(["/issues", "/markdown"])
+  expect(Object.keys(writes.document.paths)).toEqual(["/issues", "/markdown", "/ref"])
   expect(writes.notes).toEqual(["left out POST /markdown/raw (text/plain): a request body type in SKIP_CONTENT_TYPES"])
 
   expect(keptOperations(document).document).toEqual(document)
