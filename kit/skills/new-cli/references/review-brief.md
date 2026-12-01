@@ -24,7 +24,11 @@ Answer each item with a file:line, or say it holds:
 6. Tests: does each test fail when the code it covers breaks? A test that cannot fail is a finding.
 
 Report findings first, most serious first, each with its file:line and the fix you propose. Then what you checked and
-found sound.
+found sound. A finding you measured (a timing, a query plan, a count) comes with its script saved to disk and the
+exact command to re-run it. Write files only with the Write tool, never a heredoc; never `rm -rf`. Do not stop to ask
+the builder or the owner: state your assumption and go on.
 ```
 
-The builder fixes each finding or writes in the pull request why not. A second round goes to a fresh agent again.
+The builder fixes each finding or writes in the pull request why not. Before the next round, the builder re-runs every
+measurement the reviewer left and pastes its output into the pull request: a fix that is not re-measured can break
+what it fixed. A second round goes to a fresh agent again.
