@@ -128,6 +128,10 @@ before the first commit.
 cli-base, cli-core and cli-docs. Hand the owner each script's absolute path; write no script of your own for them.
 CI's `repo-setup` fails until `bin/setup-github` has run; the tests still run beside it.
 
+Commit once in the folder `new` made, `<name>-cli`, and leave it on `main` from then on: every agent works in its own
+worktree, `<name>-cli-wt-<slice>`, from the first commit. `bin/setup-github` pushes `main` from any worktree, so the
+owner's run does not wait for an agent's uncommitted work.
+
 ## 5. Source and slices
 
 - **The source.** Documents and CRM records go through cli-core's shared commands and are proved by its contracts:
@@ -172,7 +176,8 @@ cli-core does not seed it.
 
 ## How to work
 
-- One worktree per repository off `origin/main`; never `git stash` (worktrees share it); push once per slice when the
+- One worktree per repository off `origin/main` (for the new CLI, off its first commit, `<name>-cli-wt-<slice>`);
+  never `git stash` (worktrees share it); push once per slice when the
   local checks pass; re-run only failed CI jobs.
 - **At most two builder agents per repository, each with its own files**, written in `plan.md` before they start
   (one owns `src/commands/` and its tests, the other the source and its fake, for example). Two agents writing the

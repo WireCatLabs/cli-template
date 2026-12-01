@@ -57,6 +57,36 @@ it("graphql: the endpoint as its one server, one command per root field, a delet
   )
 })
 
+it("openapi: keeps only the methods asked for, and leaves out a body the generator cannot read, saying so", async () => {
+  type Kept = (
+    document: Record<string, unknown>,
+    methods?: readonly string[],
+    skip?: readonly string[],
+  ) => { document: { paths: Record<string, Record<string, unknown>> }; notes: string[] }
+  const { keptOperations } = (await import(join(seeds, "openapi-scripts/scripts/spec-model.ts"))) as {
+    keptOperations: Kept
+  }
+  const text = (type: string) => ({ requestBody: { content: { [type]: { schema: { type: "string" } } } } })
+  const document = {
+    openapi: "3.0.3",
+    paths: {
+      "/issues": { parameters: [{ name: "q", in: "query" }], get: {}, post: text("application/json") },
+      "/markdown": { post: text("application/json") },
+      "/markdown/raw": { post: text("text/plain") },
+    },
+  }
+
+  const reads = keptOperations(document, ["get"])
+  expect(reads.document.paths).toEqual({ "/issues": { parameters: [{ name: "q", in: "query" }], get: {} } })
+  expect(reads.notes).toEqual(["left out 3 operations whose method is not get"])
+
+  const writes = keptOperations(document, ["get", "post"], ["text/plain"])
+  expect(Object.keys(writes.document.paths)).toEqual(["/issues", "/markdown"])
+  expect(writes.notes).toEqual(["left out POST /markdown/raw (text/plain): a request body type in SKIP_CONTENT_TYPES"])
+
+  expect(keptOperations(document).document).toEqual(document)
+})
+
 it("gives a CLI without sign-in an api group and a test fake with no token", () => {
   const seed = (path: string) => readFileSync(join(seeds, "shared", path), "utf8")
   const api = withoutApiSignIn("src/commands/api.ts", seed("src/commands/api.ts"))

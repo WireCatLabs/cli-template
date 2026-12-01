@@ -19,7 +19,7 @@ import {
 } from "../src/new.js"
 import { renamer, stripKit } from "../src/rename.js"
 import { listTemplate, loadSource, renderTemplate } from "../src/source.js"
-import { fixture, io, NOTES_FLAGS, read, removeTempDirs, tempDir, V1 } from "./fixture.js"
+import { commitAll, fixture, io, NOTES_FLAGS, read, removeTempDirs, tempDir, V1 } from "./fixture.js"
 
 afterAll(removeTempDirs)
 
@@ -461,6 +461,57 @@ describe("new from this repository", () => {
     expect(read(dir, "bin/live")).toContain('const KEYRING_SERVICE = "cal-cli-live"')
     expect(read(dir, "bin/release")).toContain("--first")
   })
+
+  // A shell script stands in for gh, which Windows does not run from PATH.
+  it.skipIf(process.platform === "win32")(
+    "runs bin/setup-github from a dirty worktree on another branch: creates without --source, pushes main",
+    async () => {
+      const dir = await makeReal(WIRECAT_FLAGS)
+      commitAll(dir)
+      const worktree = join(tempDir("worktree"), "cal-cli-wt-slice")
+      execFileSync("git", ["worktree", "add", "-q", "-b", "slice", worktree], { cwd: dir })
+      writeFileSync(join(worktree, "README.md"), "uncommitted\n")
+      const remote = tempDir("remote")
+      execFileSync("git", ["init", "-q", "--bare", remote])
+      const bin = tempDir("gh")
+      const calls = join(bin, "calls")
+      writeFileSync(
+        join(bin, "gh"),
+        [
+          "#!/bin/sh",
+          `echo "$*" >> '${calls}'`,
+          'case "$*" in',
+          '  "repo view"*) exit 1 ;;',
+          "  *deployment-branch-policies) echo '{\"branch_policies\":[]}' ;;",
+          '  "api repos/WireCatLabs/cal-cli/rulesets") echo "[]" ;;',
+          "esac",
+          "",
+        ].join("\n"),
+        { mode: 0o755 },
+      )
+
+      const result = spawnSync(process.execPath, [join(worktree, "bin/setup-github")], {
+        input: "y\n",
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          PATH: `${bin}:${process.env.PATH}`,
+          GIT_CONFIG_COUNT: "1",
+          GIT_CONFIG_KEY_0: `url.${remote}.insteadOf`,
+          GIT_CONFIG_VALUE_0: "https://github.com/WireCatLabs/cal-cli.git",
+        },
+      })
+
+      expect(result.stderr).toBe("")
+      expect(result.status).toBe(0)
+      const created = readFileSync(calls, "utf8").split("\n")
+      const { description } = JSON.parse(read(dir, "package.json"))
+      expect(created).toContain(`repo create WireCatLabs/cal-cli --public --description ${description}`)
+      expect(created.join("\n")).not.toContain("--source")
+      const main = execFileSync("git", ["rev-parse", "main"], { cwd: dir, encoding: "utf8" })
+      expect(execFileSync("git", ["rev-parse", "main"], { cwd: remote, encoding: "utf8" })).toBe(main)
+    },
+  )
 
   it("adds bin/live's record line to a release pull request's Conformance section once, keeping what is there", async () => {
     const copy = join(tempDir("live"), "live.mjs")

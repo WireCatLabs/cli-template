@@ -10,7 +10,7 @@ this page is the order of work.
 |---|---|---|
 | `spec/<cli>/` | The made-up Example Comments service's description and `provenance.json` (the source URL and SHA-256 of each file). With `--spec-url`, the service's own, downloaded | Replace with the service's, through `pnpm spec:sync`, unless `new` downloaded it |
 | `scripts/sync-spec.ts` | Downloads each source `provenance.json` lists and records its hash | For OpenAPI and Swagger: nothing, the sources are listed in `provenance.json`. For Discovery: the documents in the script |
-| `scripts/spec-model.ts` | Checks the hashes, upgrades Swagger to OpenAPI 3, joins several sources with `mergeOpenApi`, applies `patchSpec` | The `PATCHES`, each with its reason |
+| `scripts/spec-model.ts` | Checks the hashes, upgrades Swagger to OpenAPI 3, joins several sources with `mergeOpenApi`, applies `patchSpec`, keeps the operations `METHODS` and `SKIP_CONTENT_TYPES` allow | The `PATCHES`, each with its reason; `METHODS` (`["get"]` for a read-only CLI); `SKIP_CONTENT_TYPES` for a body the generator cannot read |
 | `scripts/generate.ts` | Writes `src/generated/` and `docs/dev/API_COVERAGE.md`; `--check` fails on stale files | `overrides`, `readingPosts`, `names`, `permissions`, `pagination`, `auth` |
 | `src/commands/api.ts` | The `api` group through cli-core's `serviceApiCommand`: `api list`, `api show` and one command per operation, with the server, sign-in header, paging and keys from the manifest, and the profile's token and pace, the hosts in `src/identity.ts` | Nothing, usually |
 | `src/config.ts` | `API`: the service's name and the manifest, without operations that answer with a credential; its keys join the CLI's permissions | `service`; `bodyPermissions` for a body only the CLI can read as a delete |
