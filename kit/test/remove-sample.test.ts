@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vitest"
 import { runNew } from "../src/new.js"
@@ -8,6 +8,9 @@ import { loadSource } from "../src/source.js"
 import { io, NOTES_FLAGS, read, removeTempDirs, tempDir, writeTree } from "./fixture.js"
 
 afterAll(removeTempDirs)
+
+const ROOT = join(import.meta.dirname, "../..")
+const SAMPLE_DOCS = ["AGENTS.md", "docs/dev/reference-clis.md"]
 
 const commit = (dir: string) => {
   execFileSync("git", ["add", "-A"], { cwd: dir })
@@ -51,6 +54,7 @@ const replaced = () => {
     "src/testing/fake-comments.ts": "export const fakeComments = 1\n",
     "src/mcp.test.ts": "",
     "scripts/live.sh": "# SAMPLE: replace the comments reads\n",
+    ...Object.fromEntries(SAMPLE_DOCS.map((path) => [path, readFileSync(join(ROOT, path), "utf8")])),
   })
   execFileSync("git", ["init", "-q"], { cwd: dir })
   commit(dir)
@@ -78,6 +82,39 @@ describe("remove-sample", () => {
     expect(steps).toEqual(REGENERATE)
     expect(steps.map((step) => step.args.join(" "))).toContain("exec vitest run src/mcp.test.ts --update")
     expect(out).toContain("Still marked SAMPLE: (rewrite for your service): scripts/live.sh.")
+  })
+
+  it("drops the passages of AGENTS.md and the reference CLIs page that describe the sample", async () => {
+    const dir = replaced()
+
+    await runRemoveSample(dir, recorder().run)
+
+    for (const path of SAMPLE_DOCS) {
+      expect(read(dir, path), path).not.toMatch(/sample|`comments`|comments\.ts/i)
+      expect(read(dir, path), path).not.toMatch(/\n\n\n|\n\n$/)
+    }
+    expect(read(dir, "AGENTS.md")).toContain("- **Writes**")
+    expect(read(dir, "docs/dev/reference-clis.md")).toContain("## The provider registry")
+  })
+
+  it("drops those passages in a CLI that removed the sample before remove-sample did, and runs nothing", async () => {
+    const dir = tempDir("remove-sample-gone")
+    writeTree(dir, {
+      "template.json": JSON.stringify(MANIFEST),
+      "src/program.ts": "export const commands = () => []\n",
+      ...Object.fromEntries(SAMPLE_DOCS.map((path) => [path, readFileSync(join(ROOT, path), "utf8")])),
+    })
+    execFileSync("git", ["init", "-q"], { cwd: dir })
+    commit(dir)
+    const { steps, run } = recorder()
+
+    const out = await runRemoveSample(dir, run)
+
+    for (const path of SAMPLE_DOCS) expect(read(dir, path), path).not.toMatch(/sample|`comments`|comments\.ts/i)
+    expect(out).toContain("dropped its passages from AGENTS.md and docs/dev/reference-clis.md")
+    expect(steps).toEqual([])
+    commit(dir)
+    expect(await runRemoveSample(dir, run)).toBe("The sample is already gone; nothing to remove.")
   })
 
   it("changes nothing while another file still imports the sample, and names it", async () => {

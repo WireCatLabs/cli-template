@@ -59,6 +59,12 @@ The lists are in [template.json](../template.json). Their shape, cut short:
   ```
 
   Without the block, `new` appends one.
+- `AGENTS.md` and `docs/dev/reference-clis.md` keep each passage about the sample between
+  `<!-- cli-template:sample:start -->` and `<!-- cli-template:sample:end -->`, a whole paragraph or section, never a
+  list item. `remove-sample` drops these blocks, and so does `new` when it leaves the sample out. A change inside a
+  block conflicts in `upgrade` for a CLI that dropped it, so keep what holds for every CLI outside the blocks.
+- `new` adds the words of the package name and of the service to the CLI's `cspell.json`: the README links the
+  package, and a name such as `linkedin` is in no dictionary.
 
 ## What the package needs from the repository
 

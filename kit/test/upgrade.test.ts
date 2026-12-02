@@ -1,11 +1,12 @@
 import { execFileSync } from "node:child_process"
-import { existsSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vitest"
 import { runNew } from "../src/new.js"
+import { SAMPLE_DOCS, withoutSampleDocs } from "../src/sample.js"
 import { loadSource, renderTemplate, type TemplateSource } from "../src/source.js"
-import { runUpgrade, type UpgradeOptions } from "../src/upgrade.js"
+import { mergeFile, runUpgrade, type UpgradeOptions } from "../src/upgrade.js"
 import {
   commitAll,
   type Files,
@@ -248,5 +249,18 @@ describe("upgrade across the placeholder rename", () => {
     expect(manifest(dir).pending).toBeUndefined()
     const base = await renderTemplate(sourceAt(sources, "0.1.1"), manifest(dir).names)
     expect(base.get("AGENTS.md")?.content.toString()).toContain("skills/calendar/SKILL.md")
+  })
+})
+
+describe("upgrade after remove-sample", () => {
+  it.each(SAMPLE_DOCS)("merges a template change to %s and keeps the sample out", async (path) => {
+    const base = readFileSync(join(import.meta.dirname, "../..", path), "utf8")
+    const heading = base.split("\n")[0] ?? ""
+    const theirs = base.replace(heading, `${heading} today`)
+
+    const merged = await mergeFile(Buffer.from(withoutSampleDocs(base)), Buffer.from(base), Buffer.from(theirs))
+
+    expect(merged.conflicts).toBe(0)
+    expect(merged.content.toString()).toBe(withoutSampleDocs(theirs))
   })
 })

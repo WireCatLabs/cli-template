@@ -11,7 +11,12 @@ const MOUNT = [
   /^[ \t]*commentsCommand\(\),\r?\n/m,
 ]
 
+export const SAMPLE_DOCS = ["AGENTS.md", "docs/dev/reference-clis.md"]
+const SAMPLE_BLOCK = /<!-- cli-template:sample:start -->[\s\S]*?<!-- cli-template:sample:end -->(?:\r?\n)+/g
+
 export const inSample = (path: string): boolean =>
   SAMPLE.some((entry) => (entry.endsWith("/") ? path.startsWith(entry) : path === entry))
 
 export const withoutMount = (text: string): string => MOUNT.reduce((rest, line) => rest.replace(line, ""), text)
+
+export const withoutSampleDocs = (text: string): string => text.replace(SAMPLE_BLOCK, "")

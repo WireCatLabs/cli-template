@@ -245,7 +245,9 @@ Run it in a CLI made from the template, with a clean git working tree, once your
 Otherwise it unmounts `commentsCommand` in `src/program.ts`, deletes `src/sample/`, `src/commands/comments.ts`,
 `src/testing/fake-comments.ts` and the sample's tests, and runs `pnpm generate`,
 `pnpm exec cli-contract contracts/plan.json --update` and `pnpm exec vitest run src/mcp.test.ts --update`, so no
-contract still pins the sample's commands. It lists the files still marked `SAMPLE:`.
+contract still pins the sample's commands. It drops the passages about the sample from `AGENTS.md` and
+`docs/dev/reference-clis.md`, and lists the files still marked `SAMPLE:`. A CLI that removed the sample before 0.41.2 runs `upgrade`, then `remove-sample`
+again: with the sample already gone, it only drops those passages.
 
 ## `template.json` in a CLI made from it
 

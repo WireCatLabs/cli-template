@@ -3,7 +3,7 @@ import { existsSync } from "node:fs"
 import { readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { readCliManifest } from "./manifest.js"
-import { inSample, withoutMount } from "./sample.js"
+import { inSample, SAMPLE_DOCS, withoutMount, withoutSampleDocs } from "./sample.js"
 import { requireCleanTree } from "./upgrade.js"
 
 const PROGRAM = "src/program.ts"
@@ -41,6 +41,18 @@ const importsOf = (path: string, text: string): string[] =>
     join(dirname(path), spec).replaceAll("\\", "/").replace(/\.js$/, ".ts"),
   )
 
+const withoutSampleDocsIn = async (cwd: string): Promise<string[]> => {
+  const changed: string[] = []
+  for (const path of SAMPLE_DOCS.filter((doc) => existsSync(join(cwd, doc)))) {
+    const text = await readFile(join(cwd, path), "utf8")
+    const without = withoutSampleDocs(text)
+    if (without === text) continue
+    await writeFile(join(cwd, path), without)
+    changed.push(path)
+  }
+  return changed
+}
+
 export const runRemoveSample = async (cwd: string, runStep: Runner = spawnStep): Promise<string> => {
   await readCliManifest(cwd).catch(() => {
     throw new Error(`${cwd} is not a CLI made from cli-template: it has no template.json naming the CLI`)
@@ -49,7 +61,12 @@ export const runRemoveSample = async (cwd: string, runStep: Runner = spawnStep):
   const all = [...(await walk(cwd, "src")), ...(await walk(cwd, "scripts"))]
   const files = all.filter((path) => path.endsWith(".ts"))
   const sample = files.filter(inSample)
-  if (sample.length === 0) return "The sample is already gone; nothing to remove."
+  if (sample.length === 0) {
+    const docs = await withoutSampleDocsIn(cwd)
+    return docs.length
+      ? `The sample is already gone; dropped its passages from ${docs.join(" and ")}.`
+      : "The sample is already gone; nothing to remove."
+  }
   const program = existsSync(join(cwd, PROGRAM)) ? await readFile(join(cwd, PROGRAM), "utf8") : undefined
   const kept = files.filter((path) => !inSample(path))
   const users: string[] = []
@@ -70,6 +87,7 @@ export const runRemoveSample = async (cwd: string, runStep: Runner = spawnStep):
   for (const path of sample) await rm(join(cwd, path))
   if (existsSync(join(cwd, "src/sample"))) await rm(join(cwd, "src/sample"), { recursive: true })
   if (program !== undefined) await writeFile(join(cwd, PROGRAM), withoutMount(program))
+  await withoutSampleDocsIn(cwd)
   // Each step regenerates its own files, so one that fails does not stop the others.
   const failed = REGENERATE.filter(
     (step) =>
@@ -88,6 +106,7 @@ export const runRemoveSample = async (cwd: string, runStep: Runner = spawnStep):
   return [
     `Removed the sample: ${sample.join(", ")}.`,
     "Regenerated docs/commands.md, contracts/ and contracts/mcp-catalogue.json.",
+    `Dropped the passages about the sample from ${SAMPLE_DOCS.join(" and ")}.`,
     ...(marked.length ? [`Still marked SAMPLE: (rewrite for your service): ${marked.join(", ")}.`] : []),
     "Next: pnpm test:matrix, pnpm test:coverage, then review git diff and commit.",
     "",

@@ -121,7 +121,13 @@ describe("new --from-config", () => {
       "src/api.test.ts",
     ])
       expect(read(dir, path), path).not.toMatch(/sample\/|fake-comments|commentsCommand/)
-    for (const page of ["docs/index.md", "docs/security.md", "docs/configuration.md"])
+    for (const page of [
+      "docs/index.md",
+      "docs/security.md",
+      "docs/configuration.md",
+      "AGENTS.md",
+      "docs/dev/reference-clis.md",
+    ])
       expect(read(dir, page), page).not.toMatch(/sample|`comments`/)
     expect(read(dir, "docs/index.md")).toMatch(
       /Its `api` group reaches .+, one command per operation[\s\S]*\nand `session`\./,

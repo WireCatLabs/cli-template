@@ -9,6 +9,7 @@
       "!pnpm-lock.yaml",
       "!config/wirecat",
       "!contracts/wirecat.json",
+      "!contracts/mcp-tools.json",
       "!**/spec"
     ]
   },

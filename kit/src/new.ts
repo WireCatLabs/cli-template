@@ -32,7 +32,7 @@ import {
 import { type CliManifest, isRecord, MANIFEST, type Names, sha256 } from "./manifest.js"
 import { cliReadme } from "./readme.js"
 import { appNameOf, isWireCat, nameClashes, prefixOf, withFreePrefix } from "./rename.js"
-import { inSample } from "./sample.js"
+import { inSample, withoutSampleDocs } from "./sample.js"
 import { renderTemplate, type TemplateSource } from "./source.js"
 import {
   replaceOnce,
@@ -73,12 +73,14 @@ const REFERENCES: Record<string, string[]> = {
 
 const REFERENCE_NAMES = [...new Set(Object.values(REFERENCES).flat())]
 
-// The reference CLIs' names are not English words, and AGENTS.md names one of them.
-export const withReferenceWords = (text: string): string => {
+// The reference CLIs' names are not English words, and AGENTS.md names one of them. The README links the package
+// and names the service, whose words are seldom English either.
+export const withOwnWords = (text: string, names: Names, service?: string): string => {
   const config: unknown = JSON.parse(text)
   if (!isRecord(config)) throw new Error("cspell.json must be a JSON object")
   const words = Array.isArray(config.words) ? config.words : []
-  return `${JSON.stringify({ ...config, words: [...new Set([...words, ...REFERENCE_NAMES])] }, null, 2)}\n`
+  const own = `${names.package} ${service ?? ""}`.split(/[^\p{L}\d]+/u).filter(Boolean)
+  return `${JSON.stringify({ ...config, words: [...new Set([...words, ...REFERENCE_NAMES, ...own])] }, null, 2)}\n`
 }
 
 export { isWireCat }
@@ -794,8 +796,9 @@ export const runNew = async (
       const kinds = loaded?.config.source?.kinds
       return loaded?.config.source ? withSyncs(named, Array.isArray(kinds) ? kinds.map(String) : []) : named
     },
-    "AGENTS.md": (text) => withReference(text, category),
-    "cspell.json": withReferenceWords,
+    "AGENTS.md": (text) => withReference(offSample ? withoutSampleDocs(text) : text, category),
+    ...(offSample ? { "docs/dev/reference-clis.md": withoutSampleDocs } : {}),
+    "cspell.json": (text) => withOwnWords(text, names, service),
     ...(isWireCat(names)
       ? {}
       : { LICENSE: (text: string) => withCopyrightHolder(text, names.owner, new Date().getFullYear()) }),
