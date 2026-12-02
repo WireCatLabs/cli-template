@@ -210,8 +210,8 @@ describe("new", () => {
     expect(JSON.parse(read(join(cwd, "cal-cli"), "template.json")).names.owner).toBe("Example-Org")
   })
 
-  it("lists in the new-cli skill exactly the values each flag takes", () => {
-    const skill = readFileSync(join(import.meta.dirname, "../skills/new-cli/SKILL.md"), "utf8")
+  it("lists in the new-cli skill's generate reference exactly the values each flag takes", () => {
+    const skill = readFileSync(join(import.meta.dirname, "../skills/new-cli/references/generate.md"), "utf8")
     for (const question of INTERVIEW) {
       if (!question.choices) continue
       const listed = skill.match(new RegExp(`--${question.flag} ([^\\s\\\\]+)`))?.[1] ?? ""
