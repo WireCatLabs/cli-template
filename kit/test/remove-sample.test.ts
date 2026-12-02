@@ -87,12 +87,13 @@ describe("remove-sample", () => {
   it("drops the passages of AGENTS.md and the reference CLIs page that describe the sample", async () => {
     const dir = replaced()
 
-    await runRemoveSample(dir, recorder().run)
+    const out = await runRemoveSample(dir, recorder().run)
 
     for (const path of SAMPLE_DOCS) {
       expect(read(dir, path), path).not.toMatch(/sample|`comments`|comments\.ts/i)
       expect(read(dir, path), path).not.toMatch(/\n\n\n|\n\n$/)
     }
+    expect(out).toContain("Dropped the passages about the sample from AGENTS.md and docs/dev/reference-clis.md.")
     expect(read(dir, "AGENTS.md")).toContain("- **Writes**")
     expect(read(dir, "docs/dev/reference-clis.md")).toContain("## The provider registry")
   })
@@ -114,7 +115,36 @@ describe("remove-sample", () => {
     expect(out).toContain("dropped its passages from AGENTS.md and docs/dev/reference-clis.md")
     expect(steps).toEqual([])
     commit(dir)
-    expect(await runRemoveSample(dir, run)).toBe("The sample is already gone; nothing to remove.")
+    expect(await runRemoveSample(dir, run)).toContain("mark no passage about the sample")
+  })
+
+  it("says to run upgrade first when the pages predate the sample markers, as in a CLI made from 0.41.0", async () => {
+    const dir = replaced()
+    writeTree(dir, Object.fromEntries(SAMPLE_DOCS.map((path) => [path, "# Rules\n\nThe sample shows a command.\n"])))
+    commit(dir)
+
+    const out = await runRemoveSample(dir, recorder().run)
+
+    expect(out).not.toContain("Dropped the passages")
+    expect(out).toContain("if they still describe it, run upgrade, then remove-sample again.")
+  })
+
+  it.each([
+    ["a start with no end", "# Rules\n\n<!-- cli-template:sample:start -->\nThe sample.\n\n## Kept\n"],
+    ["an end with no start", "# Rules\n\nKept.\n<!-- cli-template:sample:end -->\n\n## Kept\n"],
+    [
+      "two starts in a row",
+      "<!-- cli-template:sample:start -->\n<!-- cli-template:sample:start -->\nA\n<!-- cli-template:sample:end -->\n",
+    ],
+  ])("refuses a page with %s and changes nothing", async (_, agents) => {
+    const dir = replaced()
+    writeTree(dir, { "AGENTS.md": agents })
+    commit(dir)
+    const { steps, run } = recorder()
+
+    await expect(runRemoveSample(dir, run)).rejects.toThrow(/AGENTS\.md: every <!-- cli-template:sample:start -->/)
+    expect(execFileSync("git", ["status", "--porcelain"], { cwd: dir, encoding: "utf8" })).toBe("")
+    expect(steps).toEqual([])
   })
 
   it("changes nothing while another file still imports the sample, and names it", async () => {

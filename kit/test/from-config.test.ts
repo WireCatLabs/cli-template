@@ -127,6 +127,7 @@ describe("new --from-config", () => {
       "docs/configuration.md",
       "AGENTS.md",
       "docs/dev/reference-clis.md",
+      "docs/dev/DESIGN.md",
     ])
       expect(read(dir, page), page).not.toMatch(/sample|`comments`/)
     expect(read(dir, "docs/index.md")).toMatch(

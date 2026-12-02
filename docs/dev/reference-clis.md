@@ -75,10 +75,8 @@ the others' providers, from its
 and, for Drive, its
 [document providers](https://github.com/WireCatLabs/cli-core/blob/185718d3212cda9bb026e09809760979fe31a1e6/src/domain/providers.ts#L50).
 [gcal-cli](https://github.com/WireCatLabs/gcal-cli/blob/14e27c45e6dc204cde8adcd9e4fa6aa069745335/src/store.ts) registers
-its own.
+its own. A CLI makes the call from its first command that opens the store.
 
 <!-- cli-template:sample:start -->
 The skeleton's commands open no store, and its records sample is handed one, so it registers nothing.
 <!-- cli-template:sample:end -->
-
-The call comes with the CLI's first command that opens the store.

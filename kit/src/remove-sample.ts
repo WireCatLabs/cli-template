@@ -41,16 +41,25 @@ const importsOf = (path: string, text: string): string[] =>
     join(dirname(path), spec).replaceAll("\\", "/").replace(/\.js$/, ".ts"),
   )
 
-const withoutSampleDocsIn = async (cwd: string): Promise<string[]> => {
-  const changed: string[] = []
+const NO_MARKERS = [
+  `${SAMPLE_DOCS.join(" and ")} mark no passage about the sample;`,
+  "if they still describe it, run upgrade, then remove-sample again.",
+].join(" ")
+
+// Cut before anything is deleted, so a page with unpaired markers stops the run with the tree untouched.
+const cutSampleDocs = async (cwd: string): Promise<Map<string, string>> => {
+  const cut = new Map<string, string>()
   for (const path of SAMPLE_DOCS.filter((doc) => existsSync(join(cwd, doc)))) {
     const text = await readFile(join(cwd, path), "utf8")
-    const without = withoutSampleDocs(text)
-    if (without === text) continue
-    await writeFile(join(cwd, path), without)
-    changed.push(path)
+    const without = withoutSampleDocs(text, path)
+    if (without !== text) cut.set(path, without)
   }
-  return changed
+  return cut
+}
+
+const writeDocs = async (cwd: string, docs: Map<string, string>): Promise<string[]> => {
+  for (const [path, text] of docs) await writeFile(join(cwd, path), text)
+  return [...docs.keys()]
 }
 
 export const runRemoveSample = async (cwd: string, runStep: Runner = spawnStep): Promise<string> => {
@@ -61,11 +70,12 @@ export const runRemoveSample = async (cwd: string, runStep: Runner = spawnStep):
   const all = [...(await walk(cwd, "src")), ...(await walk(cwd, "scripts"))]
   const files = all.filter((path) => path.endsWith(".ts"))
   const sample = files.filter(inSample)
+  const cut = await cutSampleDocs(cwd)
   if (sample.length === 0) {
-    const docs = await withoutSampleDocsIn(cwd)
+    const docs = await writeDocs(cwd, cut)
     return docs.length
       ? `The sample is already gone; dropped its passages from ${docs.join(" and ")}.`
-      : "The sample is already gone; nothing to remove."
+      : `The sample is already gone. ${NO_MARKERS}`
   }
   const program = existsSync(join(cwd, PROGRAM)) ? await readFile(join(cwd, PROGRAM), "utf8") : undefined
   const kept = files.filter((path) => !inSample(path))
@@ -87,7 +97,7 @@ export const runRemoveSample = async (cwd: string, runStep: Runner = spawnStep):
   for (const path of sample) await rm(join(cwd, path))
   if (existsSync(join(cwd, "src/sample"))) await rm(join(cwd, "src/sample"), { recursive: true })
   if (program !== undefined) await writeFile(join(cwd, PROGRAM), withoutMount(program))
-  await withoutSampleDocsIn(cwd)
+  const docs = await writeDocs(cwd, cut)
   // Each step regenerates its own files, so one that fails does not stop the others.
   const failed = REGENERATE.filter(
     (step) =>
@@ -106,7 +116,7 @@ export const runRemoveSample = async (cwd: string, runStep: Runner = spawnStep):
   return [
     `Removed the sample: ${sample.join(", ")}.`,
     "Regenerated docs/commands.md, contracts/ and contracts/mcp-catalogue.json.",
-    `Dropped the passages about the sample from ${SAMPLE_DOCS.join(" and ")}.`,
+    docs.length ? `Dropped the passages about the sample from ${docs.join(" and ")}.` : NO_MARKERS,
     ...(marked.length ? [`Still marked SAMPLE: (rewrite for your service): ${marked.join(", ")}.`] : []),
     "Next: pnpm test:matrix, pnpm test:coverage, then review git diff and commit.",
     "",

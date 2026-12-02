@@ -7,6 +7,7 @@ import { promisify } from "node:util"
 import { type CliManifest, classify, MANIFEST, type Names, readCliManifest, sha256 } from "./manifest.js"
 import { type Io, isWireCat, markExecutable, mcpNameOf } from "./new.js"
 import { withLf } from "./rename.js"
+import { hasSampleBlocks, SAMPLE_DOCS, withoutSampleDocs } from "./sample.js"
 import { type FetchVersion, type RenderedFile, renderTemplate, type TemplateSource } from "./source.js"
 
 const run = promisify(execFile)
@@ -197,7 +198,14 @@ export const runUpgrade = async (
       return { outcome: "applied", content: change.theirs.content }
     }
     const base = change.state === "edited" ? await baseOf(change.path) : Buffer.alloc(0)
-    const merged = await mergeFile(change.ours, base, change.theirs.content)
+    // remove-sample cut the sample's blocks here; merged against whole pages, every template edit next to or
+    // inside a block conflicts, and a block the template adds comes back.
+    const cut =
+      SAMPLE_DOCS.includes(change.path) &&
+      hasSampleBlocks(base.toString("utf8")) &&
+      !hasSampleBlocks(change.ours.toString("utf8"))
+    const own = (page: Buffer) => (cut ? Buffer.from(withoutSampleDocs(page.toString("utf8"), change.path)) : page)
+    const merged = await mergeFile(change.ours, own(base), own(change.theirs.content))
     return { outcome: merged.conflicts ? "conflict" : "applied", content: merged.content }
   }
 

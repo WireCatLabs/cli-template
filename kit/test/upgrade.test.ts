@@ -1,12 +1,12 @@
 import { execFileSync } from "node:child_process"
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vitest"
 import { runNew } from "../src/new.js"
-import { SAMPLE_DOCS, withoutSampleDocs } from "../src/sample.js"
+import { withoutSampleDocs } from "../src/sample.js"
 import { loadSource, renderTemplate, type TemplateSource } from "../src/source.js"
-import { mergeFile, runUpgrade, type UpgradeOptions } from "../src/upgrade.js"
+import { runUpgrade, type UpgradeOptions } from "../src/upgrade.js"
 import {
   commitAll,
   type Files,
@@ -253,14 +253,34 @@ describe("upgrade across the placeholder rename", () => {
 })
 
 describe("upgrade after remove-sample", () => {
-  it.each(SAMPLE_DOCS)("merges a template change to %s and keeps the sample out", async (path) => {
-    const base = readFileSync(join(import.meta.dirname, "../..", path), "utf8")
-    const heading = base.split("\n")[0] ?? ""
-    const theirs = base.replace(heading, `${heading} today`)
+  const [start, end] = ["<!-- cli-template:sample:start -->", "<!-- cli-template:sample:end -->"]
+  const sampled = (V1["AGENTS.md"] ?? "").replace(
+    "## Rules",
+    `${start}\n## The sample\n\nThe sample's comments group.\n${end}\n\n## Rules`,
+  )
 
-    const merged = await mergeFile(Buffer.from(withoutSampleDocs(base)), Buffer.from(base), Buffer.from(theirs))
+  it.each([
+    ["next to a cut block", sampled.replace("## Rules", "## Rules for agents"), "## Rules for agents"],
+    ["inside a cut block", sampled.replace("comments group.", "comments group, renamed."), "## Rules"],
+    [
+      "that adds a block",
+      sampled.replace("## Commands", `${start}\nA new sample note.\n${end}\n\n## Commands`),
+      "## Commands",
+    ],
+  ])("merges a template edit %s into AGENTS.md and keeps the sample out", async (_, agents, kept) => {
+    const before = await loadSource(fixture("0.1.0", { ...V1, "AGENTS.md": sampled }))
+    const after = await loadSource(fixture("0.2.0", { ...V1, "AGENTS.md": agents }))
+    const cwd = tempDir("upgrade-cut")
+    await runNew(cwd, before, { name: "cal-cli", flags: NOTES_FLAGS }, io())
+    const dir = join(cwd, "cal-cli")
+    writeFileSync(join(dir, "AGENTS.md"), withoutSampleDocs(read(dir, "AGENTS.md")))
+    commitAll(dir)
+    const fetchVersion = async () => ({ source: before, dispose: async () => {} })
 
-    expect(merged.conflicts).toBe(0)
-    expect(merged.content.toString()).toBe(withoutSampleDocs(theirs))
+    const out = await runUpgrade(dir, after, fetchVersion, { mode: "apply", dryRun: false }, io())
+
+    expect(out).toContain("AGENTS.md (edited): applied")
+    expect(read(dir, "AGENTS.md")).toContain(kept)
+    expect(read(dir, "AGENTS.md")).not.toMatch(/sample|<{7}/i)
   })
 })
