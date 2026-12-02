@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vitest"
 import { runNew } from "../src/new.js"
 import { REGENERATE, runRemoveSample, type Step } from "../src/remove-sample.js"
+import { withoutSampleDocs } from "../src/sample.js"
 import { loadSource } from "../src/source.js"
 import { io, NOTES_FLAGS, read, removeTempDirs, tempDir, writeTree } from "./fixture.js"
 
@@ -181,5 +182,24 @@ describe("remove-sample", () => {
       "these failed; fix them and run them again:\n  pnpm generate\n",
     )
     expect(ran).toEqual(REGENERATE)
+  })
+})
+
+describe("withoutSampleDocs", () => {
+  const block = (text: string, eol = "\n") =>
+    ["<!-- cli-template:sample:start -->", text, "<!-- cli-template:sample:end -->"].join(eol)
+
+  it("cuts blocks next to each other as one, leaving one blank line", () => {
+    expect(withoutSampleDocs(`# T\n\n${block("A")}\n\n${block("B")}\n\nNext\n`)).toBe("# T\n\nNext\n")
+  })
+
+  it("keeps a CRLF page's own line endings", () => {
+    expect(withoutSampleDocs(`# T\r\n\r\n${block("A", "\r\n")}\r\n\r\nNext\r\n`)).toBe("# T\r\n\r\nNext\r\n")
+  })
+
+  it("leaves a marker quoted in a line alone", () => {
+    const page = "# T\n\nWrap it in `<!-- cli-template:sample:start -->` and its end marker.\n"
+
+    expect(withoutSampleDocs(page)).toBe(page)
   })
 })

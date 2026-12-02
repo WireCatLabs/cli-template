@@ -86,6 +86,18 @@ const diffText = async (before: Buffer, after: Buffer): Promise<string> => {
   }
 }
 
+// remove-sample cut the sample's blocks here; merged against whole pages, every template edit next to or inside a
+// block conflicts, and a block the template adds comes back. Returns the template before and now as this CLI has them.
+const asHere = (change: Change, base: Buffer): [Buffer, Buffer] => {
+  const cut =
+    change.ours !== undefined &&
+    SAMPLE_DOCS.includes(change.path) &&
+    hasSampleBlocks(base.toString("utf8")) &&
+    !hasSampleBlocks(change.ours.toString("utf8"))
+  const own = (page: Buffer) => (cut ? Buffer.from(withoutSampleDocs(page.toString("utf8"), change.path)) : page)
+  return [own(base), own(change.theirs.content)]
+}
+
 const hasMarkers = (content: Buffer): boolean => /^(<{7} |={7}$|>{7} )/m.test(content.toString("utf8"))
 
 const readJson = (path: string): Promise<Record<string, unknown> | undefined> =>
@@ -198,14 +210,7 @@ export const runUpgrade = async (
       return { outcome: "applied", content: change.theirs.content }
     }
     const base = change.state === "edited" ? await baseOf(change.path) : Buffer.alloc(0)
-    // remove-sample cut the sample's blocks here; merged against whole pages, every template edit next to or
-    // inside a block conflicts, and a block the template adds comes back.
-    const cut =
-      SAMPLE_DOCS.includes(change.path) &&
-      hasSampleBlocks(base.toString("utf8")) &&
-      !hasSampleBlocks(change.ours.toString("utf8"))
-    const own = (page: Buffer) => (cut ? Buffer.from(withoutSampleDocs(page.toString("utf8"), change.path)) : page)
-    const merged = await mergeFile(change.ours, own(base), own(change.theirs.content))
+    const merged = await mergeFile(change.ours, ...asHere(change, base))
     return { outcome: merged.conflicts ? "conflict" : "applied", content: merged.content }
   }
 
@@ -254,7 +259,7 @@ export const runUpgrade = async (
           change.state === "new" || change.state === "new, a file exists here"
             ? Buffer.alloc(0)
             : await baseOf(change.path)
-        io.output.write(await diffText(base, change.theirs.content))
+        io.output.write(await diffText(...asHere(change, base)))
       }
     }
   }

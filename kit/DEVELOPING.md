@@ -63,7 +63,8 @@ The lists are in [template.json](../template.json). Their shape, cut short:
   `<!-- cli-template:sample:start -->` and `<!-- cli-template:sample:end -->`, a whole paragraph or section, never a
   list item, and no sentence split across a block's edge. `remove-sample` drops these blocks, and so does `new` when
   it leaves the sample out. For a page that has lost its blocks, `upgrade` drops them from both template versions
-  before it merges, so the sample stays out. Markers that do not pair stop `remove-sample` and `upgrade`.
+  before it merges, so the sample stays out. A marker counts only on a line of its own, and markers that do not pair
+  stop `remove-sample` and `upgrade`.
 - `new` adds the words of the package name and of the service to the CLI's `cspell.json`: the README links the
   package, and a name such as `linkedin` is in no dictionary.
 

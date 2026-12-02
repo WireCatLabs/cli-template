@@ -14,10 +14,13 @@ const MOUNT = [
 export const SAMPLE_DOCS = ["AGENTS.md", "docs/dev/reference-clis.md"]
 const START = "<!-- cli-template:sample:start -->"
 const END = "<!-- cli-template:sample:end -->"
-const MARKER = /<!-- cli-template:sample:(start|end) -->/g
-const SAMPLE_BLOCK = /(?:\r?\n)*<!-- cli-template:sample:start -->[\s\S]*?<!-- cli-template:sample:end -->(?:\r?\n)*/g
+// A marker counts only on a line of its own, so a page can quote one in backticks.
+const MARKER = /^<!-- cli-template:sample:(start|end) -->\r?$/gm
+const BLOCK = String.raw`^<!-- cli-template:sample:start -->\r?$[\s\S]*?^<!-- cli-template:sample:end -->\r?$(?:\r?\n)*`
+// Blocks next to each other are cut as one run, so the page keeps a single blank line where they stood.
+const SAMPLE_BLOCKS = new RegExp(String.raw`(?:\r?\n)*(?:${BLOCK})+`, "gm")
 
-export const hasSampleBlocks = (text: string): boolean => text.includes(START) || text.includes(END)
+export const hasSampleBlocks = (text: string): boolean => [...text.matchAll(MARKER)].length > 0
 
 export const inSample = (path: string): boolean =>
   SAMPLE.some((entry) => (entry.endsWith("/") ? path.startsWith(entry) : path === entry))
@@ -30,8 +33,9 @@ export const withoutSampleDocs = (text: string, page = "the page"): string => {
   if (markers.some((kind, index) => kind !== (index % 2 ? "end" : "start")) || markers.length % 2) {
     throw new Error(`${page}: every ${START} needs its own ${END} after it; fix the markers, then run again`)
   }
-  return text.replace(SAMPLE_BLOCK, (block, offset: number) => {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n"
+  return text.replace(SAMPLE_BLOCKS, (blocks, offset: number) => {
     if (offset === 0) return ""
-    return offset + block.length === text.length ? "\n" : "\n\n"
+    return offset + blocks.length === text.length ? eol : eol + eol
   })
 }

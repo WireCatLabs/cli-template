@@ -267,6 +267,11 @@ describe("upgrade after remove-sample", () => {
       sampled.replace("## Commands", `${start}\nA new sample note.\n${end}\n\n## Commands`),
       "## Commands",
     ],
+    [
+      "that adds a block right after a block",
+      sampled.replace(`${end}\n`, `${end}\n\n${start}\nAnother sample note.\n${end}\n`),
+      "## Rules",
+    ],
   ])("merges a template edit %s into AGENTS.md and keeps the sample out", async (_, agents, kept) => {
     const before = await loadSource(fixture("0.1.0", { ...V1, "AGENTS.md": sampled }))
     const after = await loadSource(fixture("0.2.0", { ...V1, "AGENTS.md": agents }))
@@ -281,6 +286,28 @@ describe("upgrade after remove-sample", () => {
 
     expect(out).toContain("AGENTS.md (edited): applied")
     expect(read(dir, "AGENTS.md")).toContain(kept)
-    expect(read(dir, "AGENTS.md")).not.toMatch(/sample|<{7}/i)
+    expect(read(dir, "AGENTS.md")).not.toMatch(/sample|<{7}|\n{3}/i)
+  })
+
+  it("shows in [d]iff the cut pages that apply merges", async () => {
+    const after = sampled.replace("## Rules", "## Rules for agents")
+    const before = await loadSource(fixture("0.1.0", { ...V1, "AGENTS.md": sampled }))
+    const cwd = tempDir("upgrade-cut-diff")
+    await runNew(cwd, before, { name: "cal-cli", flags: NOTES_FLAGS }, io())
+    const dir = join(cwd, "cal-cli")
+    writeFileSync(join(dir, "AGENTS.md"), withoutSampleDocs(read(dir, "AGENTS.md")))
+    commitAll(dir)
+    const terminal = io(["d", "s"], true)
+
+    await runUpgrade(
+      dir,
+      await loadSource(fixture("0.2.0", { ...V1, "AGENTS.md": after })),
+      async () => ({ source: before, dispose: async () => {} }),
+      { dryRun: false },
+      terminal,
+    )
+
+    expect(terminal.text()).toContain("+## Rules for agents")
+    expect(terminal.text()).not.toMatch(/sample/i)
   })
 })
