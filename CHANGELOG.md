@@ -5,6 +5,51 @@ Notable changes to `@wirecat/cli-template`. One section per version, newest firs
 
 <!-- cspell:words bitrix clawhub gcal katex openclaw smol whatsapp -->
 
+## 0.41.1 — 02.12.2026
+
+### Added
+
+- **cli-core 3.8.0: `search all` shows the records that may correct a hit.** A CLI made from the template starts on
+  it. Each of the first five hits can carry `later`, up to two newer records from the same chat or with the same rare
+  words, so a plan that changed shows its update under it (`later: false` turns it off; `--quick` leaves it out). A
+  question that names a contact puts the hits from that person's private chat on top.
+- **`scripts/spec-model.ts` of an OpenAPI or Swagger CLI keeps only the operations it is told to.** `METHODS` lists
+  the HTTP methods the CLI offers (`["get"]` for a read-only CLI), and `SKIP_CONTENT_TYPES` leaves out an operation
+  whose request body takes only such types, as GitHub's `text/plain` `POST /markdown/raw`, which stopped
+  `pnpm generate`. Each one left out is counted or named under "Spec corrections" in `docs/dev/API_COVERAGE.md`. Before,
+  a large description such as GitHub's needed a filter written by hand.
+
+### Fixed
+
+- **A note hit's excerpt goes on past a short line**, and a file mirror trashes or replaces a remote file only while
+  it is still the file it saved (cli-core 3.7.0).
+- **The new-cli skill carries the lessons of the GitHub CLI build.** A merged cli-base or cli-core change the CLI needs is
+  released at once, not worked around. One fresh agent per pull request, with a handoff note. Heavy commands go
+  through `heavy`; files are edited with the Edit tool, never a heredoc rewrite or `rm -rf`. The reviewer leaves a
+  script for each measured finding, and the builder re-runs it before the next round.
+- **A new CLI's agent skill starts in the WireCat skill order.** `skills/<cli>/SKILL.md` says what the tool is, then
+  to search with `wcat search all` first and use the CLI's own search only when wcat is not installed, the profile
+  rule, the typical flow, boundaries, common mistakes and a "More" index. It points at one command's `--help` and
+  `<cli> commands <group>`, not the whole `commands --json`.
+- **The new-cli skill is 6 KB** (was 15.5 KB): the category and design, `new`'s flags, what every slice keeps and how
+  to work moved to its references. It asks for an agent skill under 6,144 bytes with the wcat line.
+- **The reference CLIs have a tracker row.** `docs/dev/reference-clis.md` had no tracker row; it now has
+  one and says how a tracker over REST starts: `new --category tracker --spec openapi` with no config, and a
+  hand-written `TrackerSource`.
+- **cli-core 3.9.0 and cli-base 3.2.1: times show in the user's own time zone, with the offset.** A CLI made from the
+  template starts on them. Text output prints a stored time as `2026-01-15 00:30 +01:00` instead of UTC with no mark,
+  and a `--json` answer keeps each UTC field and adds `<field>_local` beside it, so `comments list --json` now carries
+  `created_at_local`. The sample's test computes that field in the zone of the computer that runs it. The first
+  `--help` screen is shorter, and `commands` over 8 KB prints an index of its groups.
+- **`bin/release` follows a published version with a patch.** It stepped a published `x.y.0` to the next minor, so
+  after one minor every release was a minor even with only `Added` and `Fixed` entries. Now `0.2.0` on npm is followed
+  by `0.2.1`; a break still raises the minor. `bin/release --minor` raises the minor on purpose.
+- **`bin/setup-github` works from any worktree of the CLI.** `gh repo create --source` refuses a git worktree, whose
+  `.git` is a file, and the script refused a working tree with uncommitted changes, though it only pushes `main`. It
+  now creates the repository without `--source`, adds `origin` when it is missing without printing git's "No such
+  remote" error, and reads the description from `main`. The new-cli skill says to commit once in the folder `new`
+  made and to give each agent its own worktree, `<name>-cli-wt-<slice>`, from then on.
+
 ## 0.41.0 — 30.11.2026
 
 ### Added
