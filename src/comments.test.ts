@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { memoryKeyring } from "@wirecat/cli-base"
-import type { RunOptions } from "@wirecat/cli-core"
+import { localIso, type RunOptions } from "@wirecat/cli-core"
 import { mcpOverStdio } from "@wirecat/cli-core/testing"
 import { afterEach, expect, it } from "vitest"
 import type { ServiceEnvironment } from "./context.js"
@@ -17,6 +17,8 @@ const withPermissions = (permissions: Record<string, string>) => {
 }
 afterEach(() => rmSync(configFile, { force: true }))
 
+const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+
 const filesUnder = (dir: string): string[] =>
   readdirSync(dir, { recursive: true, encoding: "utf8" })
     .map((name) => join(dir, name))
@@ -26,9 +28,10 @@ it("lists comments in the answer's own shape, asking the service only what it do
   const service = fakeComments()
   const listed = await runCli(["personal", "comments", "list", "--json"], { service })
   expect(listed.code).toBe(0)
+  const created = { created_at: "2026-01-02T03:04:05Z", created_at_local: localIso("2026-01-02T03:04:05Z", zone) }
   expect(listed.json().items).toEqual([
-    { id: "c1", text: "First!", author: "Test Person u2", created_at: "2026-01-02T03:04:05Z" },
-    { id: "c2", text: "Agreed", author: "Test Person u3", created_at: "2026-01-02T03:04:05Z" },
+    { id: "c1", text: "First!", author: "Test Person u2", ...created },
+    { id: "c2", text: "Agreed", author: "Test Person u3", ...created },
   ])
   expect(service.refusals).toEqual([])
   expect(service.calls.map((call) => call.url)).toEqual([
