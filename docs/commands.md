@@ -129,7 +129,7 @@ clidev comments list [query] [options]
 | `--page <n>` | which page, starting at 1. |
 | `--all` | every row, no paging. |
 
-**Returns:** comment — id, text, author, created_at; every field: clidev commands info comments list
+**Returns:** comment — id, text, author, created_at, created_at_local; every field: clidev commands info comments list
 
 **Example:** `clidev personal comments list`, `clidev personal comments list author:u2 --json=id,text`
 
@@ -145,7 +145,7 @@ clidev comments show <id>
 |---|---|---|
 | `id` | required | the comment's id, as list prints it. |
 
-**Returns:** comment — id, text, author, created_at; every field: clidev commands info comments show
+**Returns:** comment — id, text, author, created_at, created_at_local; every field: clidev commands info comments show
 
 **Example:** `clidev personal comments show c1`, `clidev personal comments show c1 --json`
 
@@ -537,7 +537,7 @@ clidev runs list [query] [options]
 | `--limit <n>` | how many to show. |
 | `--page <n>` | which page, starting at 1. |
 
-**Returns:** run — run_id, command, started_at, status, cli_version, profile, completed_at, requests, and 23 more; every field: clidev commands info runs list
+**Returns:** run — run_id, command, started_at, status, cli_version, profile, started_at_local, completed_at, and 25 more; every field: clidev commands info runs list
 
 **Example:** `clidev personal runs list --limit 10`
 
@@ -557,7 +557,7 @@ clidev runs show <run-id> [options]
 |---|---|
 | `--problems` | only failed responses, warnings and crashes. |
 
-**Returns:** run details — run_id, command, started_at, status, cli_version, directory, event_count, events, and 22 more; every field: clidev commands info runs show
+**Returns:** run details — run_id, command, started_at, status, cli_version, directory, event_count, events, and 24 more; every field: clidev commands info runs show
 
 **Example:** `clidev personal runs show run-101`
 
