@@ -5,6 +5,29 @@ Notable changes to `@wirecat/cli-template`. One section per version, newest firs
 
 <!-- cspell:words bitrix clawhub gcal katex openclaw smol whatsapp -->
 
+## 0.41.2 — 03.12.2026
+
+### Fixed
+
+- **`remove-sample` drops the passages about the sample from `AGENTS.md` and `docs/dev/reference-clis.md`**, so a CLI
+  without the sample no longer reads about `comments` and `src/sample/` in pages it cannot edit. `new` drops them too
+  when it leaves the sample out, and `upgrade` keeps them out. A page whose sample markers do not pair stops the run.
+- **`new` adds the package's own words and the service's name to `cspell.json`**, so a fresh copy such as
+  `linkedin-cli` passes `pnpm docs:check`.
+- **Biome skips `contracts/mcp-tools.json`**: `cli-contract contracts/plan.json --update` rewrites it with
+  `JSON.stringify`, which spreads short arrays over lines that Biome's formatter joins, so the pre-commit hook refused
+  every regenerated file.
+- **`bin/release` can be run again after a release workflow failed past a version raise.** When npm already had the
+  version, the raise left the new number with no live check of its own, so every re-run stopped with "no live check
+  recorded" although only the number had changed (a CLI's 0.33.1 on 03.12.2026). A CLI made from the template now
+  starts on cli-base 3.2.4, whose `cli-dev live check` accepts the earlier version's record when the shipped files
+  differ from it only by the number. Any other change to `src/`, `package.json` or `pnpm-lock.yaml` still needs a new
+  live check.
+- **`bin/release` picks the level the CLI's own `version:check` enforces.** A CLI made before template 0.34.0 may
+  still run `scripts/version-level.ts` in `version:check`, where an Added entry needs a minor; `bin/release` asked
+  cli-dev, got a patch, and the release pull request failed `version:check` (0.33.2 chosen, 0.34.0 set by hand).
+  `bin/release` now asks that script when `version:check` names it.
+
 ## 0.41.1 — 02.12.2026
 
 ### Added
