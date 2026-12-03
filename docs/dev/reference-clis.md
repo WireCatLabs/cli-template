@@ -1,8 +1,12 @@
 # Reference CLIs
 
+<!-- cli-template:sample:start -->
 How a command reaches a service, signs in, writes and is tested, the agent learns from the template's sample (see
-"The sample" in `AGENTS.md`). The domain, the store and its commands it learns from the WireCat CLI closest to it,
-picked by the first question of the [design interview](skills/design-interview/SKILL.md):
+"The sample" in `AGENTS.md`).
+<!-- cli-template:sample:end -->
+
+The domain, the store and its commands the agent learns from the WireCat CLI closest to it, picked by the first
+question of the [design interview](skills/design-interview/SKILL.md):
 
 | Category | Learn from |
 | --- | --- |
@@ -50,9 +54,12 @@ its records to cli-core:
   [`ingestLines`](https://github.com/WireCatLabs/cli-core/blob/ab65db1c89d0b3e065f12e57fc075c03da292aec/src/services/ingest.ts#L144)
   writes it per chunk of 1000 records as the lines arrive, and
   [`jsonlLines`](https://github.com/WireCatLabs/cli-core/blob/ab65db1c89d0b3e065f12e57fc075c03da292aec/src/services/ingest.ts#L136)
-  reads a file or stdin one line at a time (cli-core 0.612.0). The sample's `src/sample/records.ts` writes its comments
-  as such lines and takes a file of them into the store; `src/records.test.ts` runs it twice on a temporary store, and
-  the second run changes nothing.
+  reads a file or stdin one line at a time (cli-core 0.612.0).
+
+<!-- cli-template:sample:start -->
+The sample's `src/sample/records.ts` writes its comments as such lines and takes a file of them into the store;
+`src/records.test.ts` runs it twice on a temporary store, and the second run changes nothing.
+<!-- cli-template:sample:end -->
 
 ## The provider registry
 
@@ -68,5 +75,8 @@ the others' providers, from its
 and, for Drive, its
 [document providers](https://github.com/WireCatLabs/cli-core/blob/185718d3212cda9bb026e09809760979fe31a1e6/src/domain/providers.ts#L50).
 [gcal-cli](https://github.com/WireCatLabs/gcal-cli/blob/14e27c45e6dc204cde8adcd9e4fa6aa069745335/src/store.ts) registers
-its own. The skeleton's commands open no store, and its records sample is handed one, so it registers nothing; the
-call comes with the CLI's first command that opens the store.
+its own. A CLI makes the call from its first command that opens the store.
+
+<!-- cli-template:sample:start -->
+The skeleton's commands open no store, and its records sample is handed one, so it registers nothing.
+<!-- cli-template:sample:end -->

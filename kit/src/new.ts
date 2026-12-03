@@ -32,7 +32,7 @@ import {
 import { type CliManifest, isRecord, MANIFEST, type Names, sha256 } from "./manifest.js"
 import { cliReadme } from "./readme.js"
 import { appNameOf, isWireCat, nameClashes, prefixOf, withFreePrefix } from "./rename.js"
-import { inSample } from "./sample.js"
+import { inSample, withoutSampleDocs } from "./sample.js"
 import { renderTemplate, type TemplateSource } from "./source.js"
 import {
   replaceOnce,
@@ -73,12 +73,14 @@ const REFERENCES: Record<string, string[]> = {
 
 const REFERENCE_NAMES = [...new Set(Object.values(REFERENCES).flat())]
 
-// The reference CLIs' names are not English words, and AGENTS.md names one of them.
-export const withReferenceWords = (text: string): string => {
+// The reference CLIs' names are not English words, and AGENTS.md names one of them. The README links the package
+// and names the service, whose words are seldom English either.
+export const withOwnWords = (text: string, names: Names, service?: string): string => {
   const config: unknown = JSON.parse(text)
   if (!isRecord(config)) throw new Error("cspell.json must be a JSON object")
   const words = Array.isArray(config.words) ? config.words : []
-  return `${JSON.stringify({ ...config, words: [...new Set([...words, ...REFERENCE_NAMES])] }, null, 2)}\n`
+  const own = `${names.package} ${service ?? ""}`.split(/[^\p{L}\d]+/u).filter(Boolean)
+  return `${JSON.stringify({ ...config, words: [...new Set([...words, ...REFERENCE_NAMES, ...own])] }, null, 2)}\n`
 }
 
 export { isWireCat }
@@ -323,7 +325,7 @@ export const withReference = (agents: string, category: string): string => {
   return `${agents.replace(/\n*$/, "")}\n\n${block}\n`
 }
 
-export const designDoc = (names: Names, answers: Answers): string => {
+export const designDoc = (names: Names, answers: Answers, sample = true): string => {
   const rows = INTERVIEW.map(
     (question) =>
       `- **${question.title ?? question.text}:** ${(answers[question.key] ?? []).map((value) => labelOf(question, value)).join(", ")}`,
@@ -343,8 +345,15 @@ export const designDoc = (names: Names, answers: Answers): string => {
     "Delete this section once every step is done (WC-DOC-3).",
     "",
     "1. If an answer below is missing, ask the owner the [design interview](skills/design-interview/SKILL.md).",
-    '2. Learn how a command reaches a service from the sample (`AGENTS.md`, "The sample"), and the domain, the',
-    "   store and its commands from the reference CLI below. Build the first command on the sample.",
+    ...(sample
+      ? [
+          '2. Learn how a command reaches a service from the sample (`AGENTS.md`, "The sample"), and the domain, the',
+          "   store and its commands from the reference CLI below. Build the first command on the sample.",
+        ]
+      : [
+          "2. Learn how a command reaches a service from the commands `new` built from `wirecat.config.ts`, and the",
+          "   domain, the store and its commands from the reference CLI below.",
+        ]),
     "3. Ask the further questions in the interview that the reference CLI does not answer, and write the answers here.",
     "   Build only after the owner has read this page.",
     "4. When the first command reaches the service, rewrite `README.md`, `docs/index.md` and the description in",
@@ -794,8 +803,9 @@ export const runNew = async (
       const kinds = loaded?.config.source?.kinds
       return loaded?.config.source ? withSyncs(named, Array.isArray(kinds) ? kinds.map(String) : []) : named
     },
-    "AGENTS.md": (text) => withReference(text, category),
-    "cspell.json": withReferenceWords,
+    "AGENTS.md": (text) => withReference(offSample ? withoutSampleDocs(text) : text, category),
+    ...(offSample ? { "docs/dev/reference-clis.md": withoutSampleDocs } : {}),
+    "cspell.json": (text) => withOwnWords(text, names, service),
     ...(isWireCat(names)
       ? {}
       : { LICENSE: (text: string) => withCopyrightHolder(text, names.owner, new Date().getFullYear()) }),
@@ -845,7 +855,7 @@ export const runNew = async (
       await writeOut(target, path, await readFile(join(source.root, "kit/seeds/config", seedOf(loaded, path))))
   }
   if (!rendered.has("AGENTS.md")) await writeOut(target, "AGENTS.md", withReference("", category))
-  await writeOut(target, "docs/dev/DESIGN.md", designDoc(names, answers))
+  await writeOut(target, "docs/dev/DESIGN.md", designDoc(names, answers, !offSample))
   await writeOut(target, "config/parity-groups.json", `${JSON.stringify(parityGroups(names.command), null, 2)}\n`)
   const manifest: CliManifest = {
     template: source.name,

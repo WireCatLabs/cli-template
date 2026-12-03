@@ -361,6 +361,15 @@ describe("new from this repository", () => {
     expect(read(dir, "AGENTS.md")).toContain("bitrix24-cli")
   })
 
+  it("lets cspell know the package's own words, which the README links", async () => {
+    const cwd = tempDir("words")
+    const flags = { ...NOTES_FLAGS, command: "lnkd", package: "@acmecorp/linkedin-cli", owner: "acmecorp" }
+    await runNew(cwd, await loadSource(root), { name: "linkedin-cli", flags }, io())
+
+    const { words } = JSON.parse(read(join(cwd, "linkedin-cli"), "cspell.json"))
+    expect(words).toEqual(expect.arrayContaining(["lnkd", "linkedin", "acmecorp"]))
+  })
+
   it("names an outside package's MCP server under its GitHub owner, not wirecat.dev", async () => {
     const outside = await makeReal(NOTES_FLAGS)
     const wirecat = await makeReal(WIRECAT_FLAGS)

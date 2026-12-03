@@ -18,16 +18,21 @@ version:check` fails when they disagree (WC-TOOL-21).
 
 [docs/dev/DESIGN.md](docs/dev/DESIGN.md) holds the owner's answers to the
 [design interview](docs/dev/skills/design-interview/SKILL.md) and the decisions made since. Read it before changing
-what a command does, and write a new decision there. Learn how a command reaches a service from the sample below,
-and the domain, the store and its commands from the reference CLI.
+what a command does, and write a new decision there. Learn the domain, the store and its commands from the reference
+CLI.
+
+<!-- cli-template:sample:start -->
+Learn how a command reaches a service from the sample below.
+<!-- cli-template:sample:end -->
 
 <!-- cli-template:reference-cli:start -->
 The reference CLI is not chosen yet; see [Reference CLIs](docs/dev/reference-clis.md).
 <!-- cli-template:reference-cli:end -->
 
-## The sample: what to keep, what to replace
-
 <!-- cspell:words gcal SECR -->
+
+<!-- cli-template:sample:start -->
+## The sample: what to keep, what to replace
 
 The template ships one working command group, `comments`, against a made-up service, Example Comments, whose address
 never resolves. It shows every pattern a command that reaches a service needs, each tested against a strict fake of
@@ -36,8 +41,11 @@ once your own commands cover every pattern below; until then `pnpm test` keeps i
 the template puts each part. A CLI made from it may keep a part elsewhere, have deleted the sample, or predate a file;
 read that file in [cli-template](https://github.com/WireCatLabs/cli-template/tree/main/src) and keep its role.
 Comments marked `SAMPLE:` in the code say what to replace.
+<!-- cli-template:sample:end -->
 
-Keep, the same for every service:
+## What every command keeps
+
+The same for every service:
 
 - **Token storage**, cli-core's `ProfileTokenStore` (`@wirecat/cli-core`), built in `src/context.ts`: the
   environment variable, then the keyring, then a private file; a run with moved folders never replaces the owner's
@@ -53,14 +61,17 @@ Keep, the same for every service:
 - **Permissions**, `src/program.ts` and `src/config.ts`: the program hands cli-core the whole `configuration`, and
   each command path is its own key (WC-PERM-22). A command that reaches the service another way, such as an
   `api call`, also checks the key of the command it does the same as, with `alsoChecks`.
-- **Writes**, `write` in `src/commands/comments.ts`: the guard asks or refuses by the command's key, the send journal
-  records the attempt, the answer carries `operation_id`, and a write is never retried: one that got no answer is
-  `outcome_unknown` (WC-PERM-13, WC-PERM-17, WC-OUT-10, WC-LIFE-9). `--dry-run` and `<PREFIX>_READ_ONLY` are
+- **Writes**, every command that changes the service: the guard asks or refuses by the command's key, the send
+  journal records the attempt, the answer carries `operation_id`, and a write is never retried: one that got no answer
+  is `outcome_unknown` (WC-PERM-13, WC-PERM-17, WC-OUT-10, WC-LIFE-9). `--dry-run` and `<PREFIX>_READ_ONLY` are
   cli-core's; declare no `--dry-run` of your own.
 - **MCP and doctor**, `src/program.ts`: cli-core's `appMcpCommand` and `appDoctorCommand`, never a copy of them.
   Rewrite `name` and `untrusted` for your service (WC-MCP-11).
-- **The test harness**, `src/testing/harness.ts`: the CLI through its own `run()`, with a memory keyring and the fake
-  in place of the network (WC-TEST-2, WC-TEST-3, WC-TEST-6).
+- **The test harness**, `src/testing/harness.ts`: the CLI through its own `run()`, with a memory keyring and the
+  service's fake in place of the network (WC-TEST-2, WC-TEST-3, WC-TEST-6).
+
+<!-- cli-template:sample:start -->
+## What the sample's service replaces
 
 Replace, your service's own:
 
@@ -70,7 +81,8 @@ Replace, your service's own:
 - **Wire shapes and the mapper**, `src/sample/comments.ts`: each field name from the documentation or a captured
   answer, never from memory; no wire type leaves this file (WC-ARCH-3).
 - **The commands**, `src/commands/comments.ts`: a list with `withPaging`, `withQuery` and `answerEntity`, so
-  `--json=a,b` and the MCP schema come from one schema (WC-CMD-19, WC-CMD-20); `show`; `create` and `update`.
+  `--json=a,b` and the MCP schema come from one schema (WC-CMD-19, WC-CMD-20); `show`; `create` and `update`,
+  which send through its `write`.
 - **The strict fake**, `src/testing/fake-comments.ts`: it refuses an unknown path, parameter or field, so a name typed
   from memory fails a test instead of reaching the owner's account. Build yours from the documentation.
 - **The tests**, `src/comments.test.ts`, `src/commands/session.test.ts` and `src/sample/transport.test.ts`. Keep each
@@ -83,6 +95,7 @@ the coverage floor, and the floor is never lowered (WC-TEST-11). To remove it, r
 `npx @wirecat/cli-template remove-sample` with a clean working tree: it stops while any other file imports the
 sample, then unmounts `commentsCommand`, deletes the sample's files and regenerates `docs/commands.md`, `contracts/`
 and `contracts/mcp-catalogue.json`. Then run `pnpm test:matrix`.
+<!-- cli-template:sample:end -->
 
 ## Template-owned files
 
