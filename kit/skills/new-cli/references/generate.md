@@ -29,7 +29,7 @@ without one:
 
 ```sh
 npx @wirecat/cli-template new <name>-cli --command <word> --package @wirecat/<name>-cli --owner WireCatLabs \
-  --category messenger|mail|notes|files|meetings|calendar|crm|tracker|content|other:<what> \
+  --category messenger|mail|notes|files|meetings|calendar|crm|tracker|code|content|other:<what> \
   --content-lang <ISO 639-1 codes, comma-separated> \
   --sign-in oauth|token|session|none \
   --api official-client|official-docs|unofficial \

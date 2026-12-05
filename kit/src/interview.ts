@@ -47,8 +47,8 @@ export const NAME_QUESTIONS: Question[] = [
 
 // Keyed by cli-core's kinds, so a kind cli-core adds fails the typecheck until it has a category here; a type import,
 // so the kit still runs on Node alone. The values predate the kinds and stay, since scripts pass them to --category.
-// `tracker` is named beside Kind so this compiles against a cli-core before and after it became a kind.
-const CATEGORIES: Record<Kind | "tracker", Choice> = {
+// `tracker` and `code` are named beside Kind so this compiles against a cli-core before and after they became kinds.
+const CATEGORIES: Record<Kind | "tracker" | "code", Choice> = {
   messages: { value: "messenger", label: "messenger" },
   mail: { value: "mail", label: "mail" },
   notes: { value: "notes", label: "notes" },
@@ -57,6 +57,7 @@ const CATEGORIES: Record<Kind | "tracker", Choice> = {
   events: { value: "calendar", label: "calendar" },
   crm: { value: "crm", label: "CRM (sales: deals, contacts, companies)" },
   tracker: { value: "tracker", label: "issue tracker (issues, projects, teams)" },
+  code: { value: "code", label: "code host (pull requests, reviews, releases)" },
 }
 
 export const INTERVIEW: Question[] = [
