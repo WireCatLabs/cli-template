@@ -52,13 +52,13 @@ export const cliReadme = (names: Names, facts: ReadmeFacts): string => {
     "## Quick start",
     "",
     "```sh",
-    "pnpm install",
-    "pnpm build",
-    `node dist/bin/${cli}.js doctor`,
+    `npm install -g ${names.package}`,
+    `${cli} skill install    # the agent skill, for Claude Code, Codex, Gemini CLI and OpenClaw`,
+    `${cli} doctor`,
     "```",
     "",
-    `Once it is on npm: \`npm install -g ${names.package}\`, then \`${cli} doctor\`. Every command that uses an account`,
-    `starts with a profile, a name you choose: \`${cli} personal config show\`.`,
+    `Every command that uses an account starts with a profile, a name you choose: \`${cli} personal config show\`.`,
+    "You need Node.js 22.16 or a later 22.x, or Node.js 24 or later.",
     ...(facts.wordpress
       ? wordpressSignIn(cli)
       : signsIn
