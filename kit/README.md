@@ -26,9 +26,10 @@ group in `config/parity-groups.json`. A WireCat CLI gets a free minute inside WC
 cli-base's `docs/standards/ci.md`; a CLI outside `@wirecat` gets one after that window. It then prints the steps that
 need a person: four for a WireCat CLI, two with `--preset generic`. Before them it prints how to try the CLI, and
 `pnpm bootstrap`, the one script that readies it for the first commit. For a WireCat CLI it also prints the entries to
-paste into cli-base's minute table, cli-core's `WIRECAT_TOOLS` and cli-docs' `tools.json`. When the command word's
-environment prefix is one the service's own tools read, such as `NOTION_`, it makes the CLI with `NOTION_CLI_`
-(`WCNOTION_` for a WireCat package) and says so. It warns when the keyring service is taken, such as `notion-cli`.
+paste into cli-base's minute table, cli-core's `WIRECAT_TOOLS` and cli-docs' `tools.json`. A WireCat package's
+environment prefix starts with `WC`, as cli-base's WC-CMD-35 asks: `cal` reads `WCCAL_…`. Outside WireCat, when the
+command word's prefix is one the service's own tools read, such as `NOTION_`, it makes the CLI with `NOTION_CLI_` and
+says so. It warns when the keyring service is taken, such as `notion-cli`.
 
 The steps run the owner's scripts the CLI gets, each one readable file that prints its plan and asks first:
 
