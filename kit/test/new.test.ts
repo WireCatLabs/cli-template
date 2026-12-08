@@ -95,7 +95,7 @@ describe("new", () => {
         "    {",
         '      command: "cal",',
         '      appName: "cal-cli",',
-        '      envPrefix: "CAL",',
+        '      envPrefix: "WCCAL",',
         '      package: "@wirecat/cal-cli",',
         '      does: "Calendars offline",',
         "    },",
@@ -680,7 +680,7 @@ describe("new from this repository", () => {
     expect(read(join(own, "acme-tools"), "src/testing/harness.ts")).toContain('"leemour-acme-crm-cli:token:personal"')
     const first = read(join(wirecat, "cal-cli"), "src/identity.ts")
     expect(first).toContain('appName: "cal-cli",')
-    expect(first).toContain('envPrefix: "CAL",')
+    expect(first).toContain('envPrefix: "WCCAL",')
     expect(existsSync(join(wirecat, "cal-cli", "skills/cal-cli/SKILL.md"))).toBe(true)
   })
 

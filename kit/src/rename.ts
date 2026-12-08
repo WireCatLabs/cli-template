@@ -85,11 +85,13 @@ const TAKEN_SERVICES: Record<string, string> = {
   "notion-cli": "Notion's ntn keeps its sign-in under the keyring service notion-cli",
 }
 
-// A prefix the service's own tools read is replaced before any file is written, so nobody has to rename it by hand.
+// A WireCat CLI's prefix starts with WC (cli-base WC-CMD-35), so no other program's variables reach it. Outside
+// WireCat, a prefix the service's own tools read is replaced before any file is written, so nobody renames it by hand.
 export const withFreePrefix = (names: Names): Names => {
   const prefix = prefixOf(names)
-  if (names.prefix !== undefined || !TAKEN_PREFIXES[prefix]) return names
-  return { ...names, prefix: isWireCat(names) ? `WC${prefix}` : `${prefix}_CLI` }
+  if (names.prefix !== undefined) return names
+  if (isWireCat(names)) return prefix.startsWith("WC") ? names : { ...names, prefix: `WC${prefix.replaceAll("_", "")}` }
+  return TAKEN_PREFIXES[prefix] ? { ...names, prefix: `${prefix}_CLI` } : names
 }
 
 export const nameClashes = (names: Names, files: string[]): string[] => {

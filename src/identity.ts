@@ -10,6 +10,7 @@ export const PACKAGE = "@wirecat/clidev-cli"
 export const IDENTITY: AppIdentity = {
   command: "clidev",
   appName: "clidev-app",
+  // WC first in a WireCat CLI (cli-base WC-CMD-35), so no other program's variables reach it; `new` writes it so.
   envPrefix: "CLIDEV",
   description: "a new WireCat CLI, started from cli-template",
   version: VERSION,
