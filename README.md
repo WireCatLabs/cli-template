@@ -56,13 +56,13 @@ npx @wirecat/cli-template new poke-cli --preset generic --owner example --sign-i
   --spec-url https://raw.githubusercontent.com/PokeAPI/pokeapi/d19c710/openapi.yml
 cd poke-cli && pnpm install && pnpm generate
 node dist/bin/poke.js personal api pokemon-get --id pikachu --json=name,height,weight
-node dist/bin/poke.js personal mcp add claude-code --allow-writes
+node dist/bin/poke.js personal mcp add claude-code
 ```
 
 Put your own GitHub name in `--owner` and the address of your service's description in `--spec-url`, JSON or YAML.
 `--preset generic` answers the questions only WireCat's own tools need, and any flag you give wins. Without it, `new`
-asks for every missing answer and never guesses one. `--allow-writes` is there because the template's sample
-`comments` commands can write, and `mcp add` refuses a profile with writes until you say so.
+asks for every missing answer and never guesses one. The template's sample `comments` commands can write, so
+`mcp add` says how many tools may write and how to turn writes off (`<cli> config set writes off`).
 `npx @wirecat/cli-template remove-sample` drops the sample.
 
 ### From a config
@@ -107,7 +107,7 @@ scope in `package` and your own name in `owner`. This path needs a real account 
 
 | Agent | How to connect |
 | --- | --- |
-| Claude Code, Codex | `<cli> <profile> mcp add claude-code` or `mcp add codex` (`--allow-writes` for a profile that may write), and `<cli> skill install` |
+| Claude Code, Codex | `<cli> <profile> mcp add claude-code` or `mcp add codex`, and `<cli> skill install` |
 | Claude Desktop, Cursor | `<cli> <profile> mcp config` prints the entry to paste |
 | ChatGPT, Claude in the browser | `<cli> <profile> mcp serve --http --public-url <your tunnel>` |
 | Gemini CLI, OpenClaw, Hermes | `<cli> skill install --for agents` (or `--for hermes`) |
