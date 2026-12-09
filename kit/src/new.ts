@@ -15,6 +15,7 @@ import {
   type SourceKind,
   withConfigRunScope,
   withContentPermissions,
+  withSourceAccount,
   withSourceCommands,
   withWordPressAsks,
 } from "./config-wiring.js"
@@ -770,6 +771,7 @@ export const runNew = async (
       const program = loaded?.config.source ? withSourceCommands(api, sourceKind(loaded.config)) : api
       return answers.signIn?.[0] === "none" ? withoutSignInCheck(program) : program
     },
+    ...(loaded?.config.source ? { "src/commands/account.ts": withSourceAccount } : {}),
     "README.md": () =>
       cliReadme(names, {
         tagline: answers.tagline?.[0] ?? description,

@@ -55,6 +55,10 @@ The same for every service:
   (WC-ACCT-12, WC-SECR-5). Replace the `me` check in `verify` with your service's. A service that signs in in the
   browser uses cli-core's `oauthSessionCommand` with `oauthPreset` instead (WC-SECR-22). Build no session commands of
   your own.
+- **Account removal**, `src/commands/account.ts`: `account remove --keep-data|--delete-data` is cli-core's
+  `accountRemoveCommand`, which WireCat Desktop removes an account with (WC-ACCT-14). Its `signOut` removes the token
+  the way `session` keeps it; revoke there only when the service has a call for it. Name the profile's own files in
+  its other hooks.
 - **The command context**, `src/context.ts`: settings, the keyring and the run come from cli-core's `baseContext`
   only, and every request runs inside its `run()`, with the `events` it gives passed to the transport. That is what
   bounds a command by `--timeout` and records a run named after it (WC-LIFE-5, WC-LIFE-15).

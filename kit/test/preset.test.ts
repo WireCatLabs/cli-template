@@ -120,9 +120,27 @@ describe("--sign-in none", () => {
     expect(program).not.toContain("ProfileTokenStore")
   })
 
+  // The sample's reads still need a token, so `session start` stays, and WC-ACCT-14 wants `account remove` beside it.
+  it("keeps account remove while the CLI keeps session start", async () => {
+    const { dir } = await makeGeneric({ owner: "example", "sign-in": "none" })
+
+    const program = read(dir, "src/program.ts")
+    expect(program).toContain("sessionCommand(),")
+    expect(program).toContain("accountCommand(),")
+  })
+
   it("keeps it for a CLI that signs in", async () => {
     const { dir } = await makeGeneric({ owner: "example" })
 
     expect(read(dir, "src/program.ts")).toContain("new ProfileTokenStore(")
+  })
+
+  it("mounts account remove for every kind of sign-in", async () => {
+    for (const signIn of ["oauth", "token", "session"]) {
+      const { dir } = await makeGeneric({ owner: "example", "sign-in": signIn })
+
+      expect(read(dir, "src/program.ts"), signIn).toContain("accountCommand(),")
+      expect(read(dir, "src/commands/account.ts"), signIn).toContain("accountRemoveCommand(IDENTITY, removal, {")
+    }
   })
 })
