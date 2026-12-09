@@ -5,6 +5,50 @@ Notable changes to `@wirecat/cli-template`. One section per version, newest firs
 
 <!-- cspell:words bitrix clawhub gcal katex openclaw smol whatsapp -->
 
+## 0.42.0 — 09.12.2026
+
+### Added
+
+- **`account remove` in the template and in every CLI `new` makes.** `<cli> <profile> account remove
+  --keep-data|--delete-data` is cli-core's `accountRemoveCommand`, mounted in `src/commands/account.ts`. WireCat
+  Desktop removes an account with it ([WC-ACCT-14](https://github.com/WireCatLabs/cli-base/blob/main/docs/standards/accounts.md)).
+  Its sign-out removes the token from the keyring or the private file. A CLI made with `new --from-config` and a
+  tracker or content source also names the source's provider, so `--delete-data` deletes what its sync copied into
+  the store. A CRM source keeps the `account remove` that cli-core's CRM commands mount. A CLI made earlier adds the
+  file and the mount by hand, since `upgrade` never touches `src/`.
+- **`new` offers a `code` category: a code host (pull requests, reviews, releases).** cli-core's search kinds gain
+  `code` ([cli-core #3752](https://github.com/WireCatLabs/cli-core/pull/3752)), and the kit's category list is keyed by
+  them, so it names `code` beside them and compiles against cli-core before and after that change.
+
+### Changed — may break callers
+
+- **`new` gives every WireCat CLI a `WC` environment prefix**: `@wirecat/cal-cli` reads `WCCAL_PROFILE`, not
+  `CAL_PROFILE` (cli-base WC-CMD-35, owner ruling 2026-12-08), so the service's own tools' variables never reach it.
+  Before, only a prefix the service's tools were known to read (`NOTION_`) got `WC`.
+- **`new` gives a CLI outside WireCat a `WC` environment prefix too.** `@example/demo-cli` now reads
+  `WCDEMO_PROFILE`, not `DEMO_PROFILE`, and `gh` reads `WCGH_TOKEN`, not `GH_CLI_TOKEN`. cli-base 3.4 and later fail
+  the lint of any CLI whose prefix has no `WC` (WC-CMD-35), so a CLI made with its own prefix did not pass its first
+  `pnpm lint`. A `wirecat.config.ts` whose `identity.prefix` has no `WC` is now refused, with the prefix to use
+  instead. A CLI made before keeps its prefix: `upgrade` does not change it.
+- **The template is on cli-base 3.5.0**, and a CLI made from it starts on it.
+
+### Fixed
+
+- **cli-core 3.20.2: `mcp add` installs a profile whose tools may write without `--allow-writes`.**
+  A CLI made from the template starts on them. `mcp add` says how many of the profile's tools may write and how to
+  turn writes off (`<cli> config set writes off`, or `config set writes.all off` for every tool). The flag is still
+  accepted and does nothing, so older setup lines keep working. A new CLI's README and this README no longer tell
+  you to pass it.
+- **A new CLI's README installs with pnpm first.** Its quick start opens with
+  `pnpm add -g <package>   # or: npm install -g <package>` and ends with a link to the install page, the block every
+  WireCat CLI uses ([WC-DOC-26](https://github.com/WireCatLabs/cli-base/blob/main/docs/standards/docs.md)). The
+  WordPress part of the README has no semicolon any more ([WC-DOC-25](https://github.com/WireCatLabs/cli-base/blob/main/docs/standards/docs.md)).
+  Only a new CLI gets this, since `upgrade` never touches a README.
+- **A new CLI's README installs from npm.** Its Quick start was `pnpm install`, `pnpm build` and
+  `node dist/bin/<cli>.js doctor`, with "Once it is on npm" after it, and CLIs made from it kept that text long after
+  they were on npm. It now shows `npm install -g <package>`, `<cli> skill install` and `<cli> doctor`, and the Node.js
+  versions it needs.
+
 ## 0.41.2 — 03.12.2026
 
 ### Fixed
