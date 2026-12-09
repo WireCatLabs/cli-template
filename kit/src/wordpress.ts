@@ -37,7 +37,7 @@ export const WORDPRESS_KEYS: readonly string[] = [
   "  password taken off a published post makes it public, with no status in the call. `private` is not public.",
   "  Where a route's `status` starts at `publish` (menu items, for one), each create needs the key, as the",
   "  write publishes unless it says otherwise.",
-  "- **Deleting** needs `<route>.delete`; with `force=true`, which deletes for good instead of moving to the trash,",
+  "- **Deleting** needs `<route>.delete`. With `force=true`, which deletes for good instead of moving to the trash,",
   "  it needs `<route>.delete.force` too. Both ask by default.",
   "- WordPress's batch route (`batch/v1`) is never offered: one batch call would run other routes' writes past",
   "  their keys.",
