@@ -140,6 +140,8 @@ describe("new --from-config", () => {
     expect(read(dir, "skills/acme-cli/SKILL.md")).toContain("Its sync keeps the people, organizations and deals")
     expect(read(dir, "src/identity.ts")).toContain('hosts: ["api.acme.example", "app.acme.example"],')
     expect(read(dir, "src/commands/crm.ts")).toContain("live: LIVE")
+    expect(existsSync(join(dir, "src/commands/account.ts"))).toBe(false)
+    expect(read(dir, "src/program.ts")).not.toContain("accountCommand")
     expect(runScope).toContain("sync: \"cli-core's addCrmCommands runs it in its run")
     expect(read(dir, "src/program.ts")).toMatch(/apiCommand\(\),\n +\.\.\.crmCommands\(\),/)
     expect(read(dir, "src/crm-contracts.test.ts")).toContain("crmSourceContract(")
@@ -193,6 +195,7 @@ describe("new --from-config", () => {
     expect(read(dir, "src/identity.ts")).not.toContain("wp.acme.example")
     expect(read(dir, "src/identity.ts")).toContain('site: "--site",\n        login: "--login",')
     expect(read(dir, "README.md")).toContain("`<route>.delete.force`")
+    expect(read(dir, "src/commands/account.test.ts")).toContain('"--site", FAKE_SITE, "--login", login], password)')
   })
 
   it("keeps wp-json and an application password together, with the WordPress version", async () => {

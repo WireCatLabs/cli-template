@@ -57,6 +57,15 @@ const withoutSampleMcp = (text: string): string =>
     [/command: "comments list"/g, 'command: "api list"'],
   ])
 
+const ACCOUNT_TEST = "src/commands/account.test.ts"
+const withoutSampleAccountTest = (text: string): string =>
+  replaceOnce(
+    ACCOUNT_TEST,
+    text,
+    'import { FAKE_TOKEN } from "../testing/fake-comments.js"\n',
+    'import { FAKE_API_TOKEN as FAKE_TOKEN } from "../testing/fake-api.js"\n',
+  )
+
 const RUN_SCOPE = "src/run-scope.test.ts"
 export const withoutSampleRunScope = (text: string): string =>
   each(RUN_SCOPE, text, [
@@ -149,6 +158,7 @@ export const OFF_SAMPLE: Readonly<Record<string, (text: string) => string>> = {
   [MCP]: withoutSampleMcp,
   [API_TEST]: withoutSampleApiTest,
   [IDENTITY]: withoutSampleHost,
+  [ACCOUNT_TEST]: withoutSampleAccountTest,
 }
 
 // A site's sign-in is a user name and an application password kept with the site: the tests sign in to the fake's
@@ -188,6 +198,20 @@ const withSiteRunScope = (text: string): string =>
     ],
   ])
 
+const withSiteAccountTest = (text: string): string =>
+  each(ACCOUNT_TEST, text, [
+    [
+      'import { FAKE_API_TOKEN as FAKE_TOKEN } from "../testing/fake-api.js"\n',
+      'import { FAKE_API_TOKEN as FAKE_TOKEN, FAKE_SITE } from "../testing/fake-api.js"\n\n' +
+        'const [login, password] = FAKE_TOKEN.split(":") as [string, string]\n',
+    ],
+    [
+      /run\(\["session", "start"\], FAKE_TOKEN\)/g,
+      'run(["session", "start", "--site", FAKE_SITE, "--login", login], password)',
+    ],
+    [/^( +)expect\(token\(\)\)\.toBe\(FAKE_TOKEN\)$/m, "$1expect(token()).not.toBeNull()"],
+  ])
+
 // Desktop asks for the site and the user name too, and passes them as cli-core's --site and --login.
 const withSiteSignIn = (text: string): string =>
   replaceOnce(
@@ -204,6 +228,7 @@ export const SITE_WIRING: Readonly<Record<string, (text: string) => string>> = {
   [HARNESS]: withSiteHarness,
   [RUN_SCOPE]: withSiteRunScope,
   [IDENTITY]: withSiteSignIn,
+  [ACCOUNT_TEST]: withSiteAccountTest,
 }
 
 /** The files each source kind's commands bring, from kit/seeds/config. */
@@ -233,19 +258,36 @@ export const sourceBullet = (cli: string, kind: SourceKind): string[] => [
   `  and ${SOURCE_GROUPS[kind]} work from it.`,
 ]
 
+/** The template's own `account remove`, which a CRM leaves out: `addCrmCommands` mounts cli-core's CRM one. */
+export const ACCOUNT_FILES = ["src/commands/account.ts", ACCOUNT_TEST]
+export const ownsAccount = (kind: SourceKind | undefined): boolean => kind !== "crm"
+
 /** cli-core's commands for the config's source (`crm`, `tracker` or `content`), beside the api group. */
-export const withSourceCommands = (text: string, kind: SourceKind = "crm"): string =>
-  replaceOnce(
-    "src/program.ts",
-    replaceOnce(
-      "src/program.ts",
-      text,
+export const withSourceCommands = (text: string, kind: SourceKind = "crm"): string => {
+  const mounted = each("src/program.ts", text, [
+    [
       'import { apiCommand } from "./commands/api.js"\n',
       `import { apiCommand } from "./commands/api.js"\nimport { ${kind}Commands } from "./commands/${kind}.js"\n`,
-    ),
-    /^( +)apiCommand\(\),\n/m,
-    `$1apiCommand(),\n$1...${kind}Commands(),\n`,
-  )
+    ],
+    [/^( +)apiCommand\(\),\n/m, `$1apiCommand(),\n$1...${kind}Commands(),\n`],
+  ])
+  return ownsAccount(kind)
+    ? mounted
+    : each("src/program.ts", mounted, [
+        ['import { accountCommand } from "./commands/account.js"\n', ""],
+        [/^ +accountCommand\(\),\n/m, ""],
+      ])
+}
+
+/** `account remove --delete-data` finds the account a source's sync copied in by the source's provider. */
+export const withSourceAccount = (text: string): string =>
+  each("src/commands/account.ts", text, [
+    [
+      'import { configuration } from "../config.js"\n',
+      'import { configuration } from "../config.js"\nimport { SOURCE } from "../generated/wirecat-config.js"\n',
+    ],
+    [/^( +)resolveSettings: configuration\.resolveSettings,\n/m, "$1provider: SOURCE.provider,\n$&"],
+  ])
 
 // WordPress writes that install code, change a role or change what every visitor sees: cli-core lets any api write
 // but a delete run unasked, so these ask (WC-PERM-7: a CLI only tightens). Only the ones the index has are kept.

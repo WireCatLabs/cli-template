@@ -107,6 +107,30 @@ clidev session list
 
 **Example:** `clidev session list`, `clidev session list --json`
 
+## `clidev account`
+
+this profile on this computer
+
+### `clidev account remove`
+
+sign the profile out, then forget it on this computer: its settings, its saved sign-in and its files; --keep-data leaves its messages in the store, where search still finds them, --delete-data deletes them; asks first, or --yes
+
+**Changes something on this computer only.**
+
+```sh
+clidev account remove [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--keep-data` | leave what the store holds of this account, still searchable. |
+| `--delete-data` | delete what the store and the tool's own files hold of this account. |
+| `--dry-run` | list what it would remove and keep, and change nothing. |
+
+**Returns:** account removal — profile, data, dry_run, account, revoked, config_file, removed, kept; every field: clidev commands info account remove
+
+**Example:** `clidev personal account remove --keep-data --dry-run`, `clidev personal account remove --delete-data --yes`
+
 ## `clidev comments`
 
 read and write comments in Example Comments, the sample service

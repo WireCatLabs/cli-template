@@ -8,13 +8,16 @@ import { createInterface } from "node:readline/promises"
 import type { Readable, Writable } from "node:stream"
 import { promisify } from "node:util"
 import {
+  ACCOUNT_FILES,
   OFF_SAMPLE,
+  ownsAccount,
   SITE_WIRING,
   SOURCE_COPY,
   SOURCE_SEEDS,
   type SourceKind,
   withConfigRunScope,
   withContentPermissions,
+  withSourceAccount,
   withSourceCommands,
   withWordPressAsks,
 } from "./config-wiring.js"
@@ -770,6 +773,9 @@ export const runNew = async (
       const program = loaded?.config.source ? withSourceCommands(api, sourceKind(loaded.config)) : api
       return answers.signIn?.[0] === "none" ? withoutSignInCheck(program) : program
     },
+    ...(loaded?.config.source && ownsAccount(sourceKind(loaded.config))
+      ? { "src/commands/account.ts": withSourceAccount }
+      : {}),
     "README.md": () =>
       cliReadme(names, {
         tagline: answers.tagline?.[0] ?? description,
@@ -821,6 +827,7 @@ export const runNew = async (
   }
   for (const [path, file] of rendered) {
     if (offSample && inSample(path)) continue
+    if (loaded?.config.source && !ownsAccount(sourceKind(loaded.config)) && ACCOUNT_FILES.includes(path)) continue
     if (file.kind === "file") hashes[path] = sha256(file.content)
     const rewrite =
       rewrites[path] ??
