@@ -51,8 +51,9 @@ export const cliReadme = (names: Names, facts: ReadmeFacts): string => {
     "",
     "## Quick start",
     "",
+    // WC-DOC-26's install line, which `cli-dev docs-check` checks.
     "```sh",
-    `npm install -g ${names.package}`,
+    `pnpm add -g ${names.package}   # or: npm install -g ${names.package}`,
     `${cli} skill install    # the agent skill, for Claude Code, Codex, Gemini CLI and OpenClaw`,
     `${cli} doctor`,
     "```",
@@ -67,6 +68,8 @@ export const cliReadme = (names: Names, facts: ReadmeFacts): string => {
             `Sign in once with \`${cli} personal session start\`. It asks for the token and keeps it in the keyring.`,
           ]
         : []),
+    "",
+    `More: [installation](${docs}/installation.md).`,
     "",
     "## Use it with your agent",
     "",

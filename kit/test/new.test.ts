@@ -62,7 +62,9 @@ describe("new", () => {
     )
     expect(read(dir, "skills/cal-cli/SKILL.md")).toBe("---\nname: cal-cli\n---\n")
     expect(read(dir, "vitest.config.ts")).toBe('export default { include: ["src/**/*.test.ts"], exclude: [] }\n')
-    expect(read(dir, "README.md")).toContain("```sh\nnpm install -g @example/cal-cli\ncal skill install")
+    expect(read(dir, "README.md")).toContain(
+      "```sh\npnpm add -g @example/cal-cli   # or: npm install -g @example/cal-cli\ncal skill install",
+    )
     expect(read(dir, "README.md")).not.toMatch(/Once it is on npm|pnpm build|node dist\/bin/)
     expect(read(dir, "AGENTS.md")).toContain(reference)
     expect(read(dir, "AGENTS.md")).toContain("Keep WCCAL_HOME out of logs.")
