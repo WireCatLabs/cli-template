@@ -50,7 +50,7 @@ describe("new", () => {
   ])("copies the template for the %s category", async (category, reference, label) => {
     const { dir, out } = await makeNew({ ...NOTES_FLAGS, category })
 
-    expect(read(dir, "src/bin/cal.ts")).toContain('run({ app: CAL, command: "cal" })')
+    expect(read(dir, "src/bin/cal.ts")).toContain('run({ app: WCCAL, command: "cal" })')
     expect(existsSync(join(dir, "kit"))).toBe(false)
     expect(existsSync(join(dir, ".git"))).toBe(true)
     expect(execFileSync("git", ["ls-files", "-s", "bin/release"], { cwd: dir, encoding: "utf8" })).toMatch(/^100755 /)
@@ -65,7 +65,7 @@ describe("new", () => {
     expect(read(dir, "README.md")).toContain("```sh\nnpm install -g @example/cal-cli\ncal skill install")
     expect(read(dir, "README.md")).not.toMatch(/Once it is on npm|pnpm build|node dist\/bin/)
     expect(read(dir, "AGENTS.md")).toContain(reference)
-    expect(read(dir, "AGENTS.md")).toContain("Keep CAL_HOME out of logs.")
+    expect(read(dir, "AGENTS.md")).toContain("Keep WCCAL_HOME out of logs.")
     expect(read(dir, "docs/dev/DESIGN.md")).toContain(`**Category:** ${label}\n`)
     expect(read(dir, "src/version.ts")).toBe('export const VERSION = "0.0.0"\n')
     expect(out).toContain(
@@ -445,7 +445,7 @@ describe("new from this repository", () => {
 
     const live = read(dir, "scripts/live.sh")
     expect(live).toContain(
-      'export CAL_CONFIG_DIR="$work/config" CAL_STATE_DIR="$work/state" CAL_CACHE_DIR="$work/cache"',
+      'export WCCAL_CONFIG_DIR="$work/config" WCCAL_STATE_DIR="$work/state" WCCAL_CACHE_DIR="$work/cache"',
     )
     expect(live).toContain('cli=(node "$root/dist/bin/cal.js")')
     expect(live).toContain('DBUS_SESSION_BUS_ADDRESS="disabled:"')
@@ -548,7 +548,7 @@ describe("new from this repository", () => {
   it.each([
     ["@wirecat/notion-cli", "notion", "NOTION_: Notion's MCP server reads NOTION_TOKEN, so this CLI reads WCNOTION_"],
     ["@wirecat/notion-cli", "wcnotion", "keyring service notion-cli: Notion's ntn"],
-    ["@example/gh-tool", "gh", "GH_: GitHub's gh reads GH_TOKEN, so this CLI reads GH_CLI_"],
+    ["@example/gh-tool", "gh", "GH_: GitHub's gh reads GH_TOKEN, so this CLI reads WCGH_"],
   ])("warns when %s with the command %s takes a name the service's own tools use", async (pkg, command, warning) => {
     const cwd = tempDir("clash")
     const name = pkg.split("/")[1] ?? ""
@@ -572,8 +572,8 @@ describe("new from this repository", () => {
       io(),
     )
 
-    expect(read(join(cwd, "gh-tool"), "src/identity.ts")).toContain('"GH_CLI"')
-    expect(read(join(cwd, "gh-tool"), "docs/configuration.md")).toContain("GH_CLI_")
+    expect(read(join(cwd, "gh-tool"), "src/identity.ts")).toContain('"WCGH"')
+    expect(read(join(cwd, "gh-tool"), "docs/configuration.md")).toContain("WCGH_")
   })
 
   it("makes the owner the copyright holder of an outside package, under the same Apache-2.0 text", async () => {
@@ -673,7 +673,7 @@ describe("new from this repository", () => {
 
     const app = /appName: "([^"]+)"/.exec(read(join(own, "acme-tools"), "src/identity.ts"))?.[1]?.toLowerCase() ?? ""
     expect(app === "leemour-acme-crm-cli" || app.startsWith("leemour-acme-crm-cli-")).toBe(true)
-    expect(read(join(own, "acme-tools"), "src/identity.ts")).toContain('envPrefix: "ACME",')
+    expect(read(join(own, "acme-tools"), "src/identity.ts")).toContain('envPrefix: "WCACME",')
     expect(read(join(own, "acme-tools"), "skills/leemour-acme-crm-cli/SKILL.md")).toContain(
       "name: leemour-acme-crm-cli",
     )
