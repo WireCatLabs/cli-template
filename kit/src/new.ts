@@ -813,7 +813,6 @@ export const runNew = async (
     [MONTHLY_FILE]: (text) => withMonthlyTime(text, time),
   }
   const hashes: Record<string, string> = {}
-  const prefixed: string[] = []
   const agentSkill = `skills/${appNameOf(names)}/SKILL.md`
   const sited = loaded?.config.auth.preset === "app-password"
   const own = (path: string, text: string) => {
@@ -833,7 +832,6 @@ export const runNew = async (
         : undefined)
     const rewritten = rewrite ? rewrite(file.content.toString("utf8")) : file.content
     const content = OFF_SAMPLE[path] || SITE_WIRING[path] ? own(path, rewritten.toString()) : rewritten
-    if (content.includes(`${prefixOf(names)}_`)) prefixed.push(path)
     await writeOut(target, path, content, file.mode)
   }
   if (spec) {
@@ -844,7 +842,6 @@ export const runNew = async (
         path,
         answers.signIn?.[0] === "none" ? withoutApiSignIn(path, seed.toString("utf8")) : seed.toString("utf8"),
       )
-      if (content.includes(`${prefixOf(names)}_`)) prefixed.push(path)
       await writeOut(target, path, content)
     }
   }
@@ -872,7 +869,7 @@ export const runNew = async (
     [...rendered].filter(([, file]) => file.mode & 0o111).map(([path]) => path),
   )
   const warnings = languageWarnings(answers.contentLang ?? [], category === "messenger")
-  const clashes = nameClashes(names, prefixed)
+  const clashes = nameClashes(names)
   return [
     `Created ${names.name} from ${source.name}@${source.version}.`,
     ...(downloaded

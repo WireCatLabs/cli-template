@@ -548,7 +548,7 @@ describe("new from this repository", () => {
   it.each([
     ["@wirecat/notion-cli", "notion", "NOTION_: Notion's MCP server reads NOTION_TOKEN, so this CLI reads WCNOTION_"],
     ["@wirecat/notion-cli", "wcnotion", "keyring service notion-cli: Notion's ntn"],
-    ["@example/gh-tool", "gh", "GH_: GitHub's gh reads GH_TOKEN, so this CLI reads GH_CLI_"],
+    ["@example/gh-tool", "gh", "GH_: GitHub's gh reads GH_TOKEN, so this CLI reads WCGH_"],
   ])("warns when %s with the command %s takes a name the service's own tools use", async (pkg, command, warning) => {
     const cwd = tempDir("clash")
     const name = pkg.split("/")[1] ?? ""
@@ -572,8 +572,8 @@ describe("new from this repository", () => {
       io(),
     )
 
-    expect(read(join(cwd, "gh-tool"), "src/identity.ts")).toContain('"GH_CLI"')
-    expect(read(join(cwd, "gh-tool"), "docs/configuration.md")).toContain("GH_CLI_")
+    expect(read(join(cwd, "gh-tool"), "src/identity.ts")).toContain('"WCGH"')
+    expect(read(join(cwd, "gh-tool"), "docs/configuration.md")).toContain("WCGH_")
   })
 
   it("makes the owner the copyright holder of an outside package, under the same Apache-2.0 text", async () => {
@@ -673,7 +673,7 @@ describe("new from this repository", () => {
 
     const app = /appName: "([^"]+)"/.exec(read(join(own, "acme-tools"), "src/identity.ts"))?.[1]?.toLowerCase() ?? ""
     expect(app === "leemour-acme-crm-cli" || app.startsWith("leemour-acme-crm-cli-")).toBe(true)
-    expect(read(join(own, "acme-tools"), "src/identity.ts")).toContain('envPrefix: "ACME",')
+    expect(read(join(own, "acme-tools"), "src/identity.ts")).toContain('envPrefix: "WCACME",')
     expect(read(join(own, "acme-tools"), "skills/leemour-acme-crm-cli/SKILL.md")).toContain(
       "name: leemour-acme-crm-cli",
     )

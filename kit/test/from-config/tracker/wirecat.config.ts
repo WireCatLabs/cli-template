@@ -8,7 +8,7 @@ export default defineCli({
   identity: {
     command: "acmet",
     package: "@example/acmet-cli",
-    prefix: "ACMET",
+    prefix: "WCACMET",
     service: "Acme Tracker",
     owner: "example",
   },

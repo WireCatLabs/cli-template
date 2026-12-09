@@ -223,6 +223,24 @@ describe("new --from-config", () => {
     await expect(loadCliConfig(join(cwd, "wirecat.config.ts"))).rejects.toThrow("wirecat.config: identity.prefix")
   })
 
+  it("refuses a config prefix without WC and names the one to use", async () => {
+    const cwd = tempDir("from-config-prefix")
+    writeFileSync(join(cwd, "wirecat.config.ts"), CONFIG.replace('"WCACME"', '"ACME_X"'))
+    const loaded = await loadCliConfig(join(cwd, "wirecat.config.ts"))
+
+    await expect(
+      runNew(
+        cwd,
+        await loadSource(join(import.meta.dirname, "../..")),
+        configArgs(loaded.config, { flags: ANSWERS }),
+        io(),
+        fetch,
+        loaded,
+      ),
+    ).rejects.toThrow("identity.prefix ACME_X has no WC: make it WCACMEX")
+    expect(existsSync(join(cwd, "acme-cli"))).toBe(false)
+  })
+
   it("refuses a CRM source without a token check that names the account", async () => {
     const cwd = tempDir("from-config-crm-unverified")
     writeFileSync(

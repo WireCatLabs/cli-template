@@ -85,16 +85,19 @@ const TAKEN_SERVICES: Record<string, string> = {
   "notion-cli": "Notion's ntn keeps its sign-in under the keyring service notion-cli",
 }
 
-// A WireCat CLI's prefix starts with WC (cli-base WC-CMD-35), so no other program's variables reach it. Outside
-// WireCat, a prefix the service's own tools read is replaced before any file is written, so nobody renames it by hand.
+// Every prefix starts with WC (cli-base WC-CMD-35, a lint error for any CLI since cli-base 3.4), so no other program's
+// variables reach the CLI. It is set before any file is written, so nobody renames it by hand. A config's own prefix is
+// refused instead: the config is copied as it is, and would name a prefix the CLI does not read.
 export const withFreePrefix = (names: Names): Names => {
   const prefix = prefixOf(names)
-  if (names.prefix !== undefined) return names
-  if (isWireCat(names)) return prefix.startsWith("WC") ? names : { ...names, prefix: `WC${prefix.replaceAll("_", "")}` }
-  return TAKEN_PREFIXES[prefix] ? { ...names, prefix: `${prefix}_CLI` } : names
+  if (prefix.startsWith("WC")) return names
+  const free = `WC${prefix.replaceAll("_", "")}`
+  if (names.prefix !== undefined)
+    throw new Error(`wirecat.config: identity.prefix ${prefix} has no WC: make it ${free} (cli-base WC-CMD-35)`)
+  return { ...names, prefix: free }
 }
 
-export const nameClashes = (names: Names, files: string[]): string[] => {
+export const nameClashes = (names: Names): string[] => {
   const prefix = prefixOf(names)
   const taken = upperCommand(names.command)
   const app = appNameOf(names)
@@ -102,11 +105,6 @@ export const nameClashes = (names: Names, files: string[]): string[] => {
     ...(taken !== prefix && TAKEN_PREFIXES[taken]
       ? [
           `${taken}_: ${TAKEN_PREFIXES[taken]}, so this CLI reads ${prefix}_ variables instead (envPrefix in src/identity.ts).`,
-        ]
-      : []),
-    ...(TAKEN_PREFIXES[prefix]
-      ? [
-          `${prefix}_: ${TAKEN_PREFIXES[prefix]}, so ${names.command} would take its token. Pick another prefix (notion-cli uses WCNOTION): envPrefix in src/identity.ts and ${prefix}_ in ${files.join(", ")}. upgrade merges the template's own files, scripts/sandboxed.ts and docs/dev/TESTING.md, with ${prefix}_ in them: check them after each upgrade.`,
         ]
       : []),
     ...(TAKEN_SERVICES[app]
