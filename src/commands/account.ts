@@ -17,7 +17,7 @@ import { IDENTITY, SERVICE } from "../identity.js"
 const removal: AccountRemoval = {
   // SAMPLE: revoke the token here when your service has a call for it, and only when `mayRevoke` says so.
   signOut: async (profile, { env, keyring }) => {
-    const gone = new ProfileTokenStore({ app: IDENTITY, env, ...(keyring ? { keyring } : {}) }).remove(profile)
+    const gone = new ProfileTokenStore({ app: IDENTITY, env, keyring }).remove(profile)
     return { revoked: null, removed: gone.length ? [`the ${SERVICE} token of ${profile}`] : [] }
   },
 }

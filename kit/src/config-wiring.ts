@@ -258,19 +258,26 @@ export const sourceBullet = (cli: string, kind: SourceKind): string[] => [
   `  and ${SOURCE_GROUPS[kind]} work from it.`,
 ]
 
+/** The template's own `account remove`, which a CRM leaves out: `addCrmCommands` mounts cli-core's CRM one. */
+export const ACCOUNT_FILES = ["src/commands/account.ts", ACCOUNT_TEST]
+export const ownsAccount = (kind: SourceKind | undefined): boolean => kind !== "crm"
+
 /** cli-core's commands for the config's source (`crm`, `tracker` or `content`), beside the api group. */
-export const withSourceCommands = (text: string, kind: SourceKind = "crm"): string =>
-  replaceOnce(
-    "src/program.ts",
-    replaceOnce(
-      "src/program.ts",
-      text,
+export const withSourceCommands = (text: string, kind: SourceKind = "crm"): string => {
+  const mounted = each("src/program.ts", text, [
+    [
       'import { apiCommand } from "./commands/api.js"\n',
       `import { apiCommand } from "./commands/api.js"\nimport { ${kind}Commands } from "./commands/${kind}.js"\n`,
-    ),
-    /^( +)apiCommand\(\),\n/m,
-    `$1apiCommand(),\n$1...${kind}Commands(),\n`,
-  )
+    ],
+    [/^( +)apiCommand\(\),\n/m, `$1apiCommand(),\n$1...${kind}Commands(),\n`],
+  ])
+  return ownsAccount(kind)
+    ? mounted
+    : each("src/program.ts", mounted, [
+        ['import { accountCommand } from "./commands/account.js"\n', ""],
+        [/^ +accountCommand\(\),\n/m, ""],
+      ])
+}
 
 /** `account remove --delete-data` finds the account a source's sync copied in by the source's provider. */
 export const withSourceAccount = (text: string): string =>

@@ -36,3 +36,17 @@ it("account remove asks what happens to the data, plans with --dry-run, then for
   expect(deleted.json().item).toMatchObject({ data: "deleted", revoked: null })
   expect(token()).toBeNull()
 })
+
+it("account remove forgets a profile that already signed out, with no sign-in to name", async () => {
+  const keyring = memoryKeyring()
+  const run = (argv: string[], stdin?: string) =>
+    runCli(["personal", ...argv, "--json"], { keyring, ...(stdin ? { stdin } : {}) })
+  expect((await run(["session", "start"], FAKE_TOKEN)).code).toBe(0)
+  expect((await run(["session", "end"])).code).toBe(0)
+
+  const removed = await run(["account", "remove", "--keep-data", "--yes"])
+  expect(removed.code, removed.err).toBe(0)
+  const item = removed.json().item as { removed: unknown[] }
+  expect(item).toMatchObject({ profile: "personal", data: "kept" })
+  expect(item.removed).not.toContainEqual(expect.objectContaining({ kind: "sign_in" }))
+})
