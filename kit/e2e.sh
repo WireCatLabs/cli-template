@@ -105,9 +105,9 @@ token=$(demo personal runs list --json | grep -o '"argv":\["personal","skill","s
 demo personal skill show "password tulip42" >/dev/null 2>&1 || true
 named=$(demo personal runs list --json | grep -o '"argv":\["personal","skill","show","password \[redacted\]"\]')
 # The sample: a preview names the write's key and sends nothing; without a sign-in a read stops before any request.
-# The run has no keyring and no file holds a sign-in, so cli-base says keyring.unreachable, with the file-storage hint.
+# The run has no keyring and no file holds a sign-in, so cli-base says credentials.unreachable, with the file-storage hint.
 preview=$(demo personal comments create --text "kit e2e" --dry-run --json | grep -o '"key":"comments.create"')
-unsigned=$(demo personal comments list --json 2>&1 >/dev/null | grep -o '"reason":"keyring.unreachable"' || true)
+unsigned=$(demo personal comments list --json 2>&1 >/dev/null | grep -o '"reason":"credentials.unreachable"' || true)
 [ -n "$unsigned" ]
 # --spec openapi: the api group lists the spec's operations, and a delete's preview names the manifest's delete key.
 listed=$(demo api list --json | grep -o '"command":"comments-delete"')
