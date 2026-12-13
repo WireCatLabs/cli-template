@@ -5,6 +5,21 @@ Notable changes to `@wirecat/cli-template`. One section per version, newest firs
 
 <!-- cspell:words bitrix clawhub gcal katex openclaw smol whatsapp -->
 
+## 0.43.0 — 13.12.2026
+
+### Changed — may break callers
+
+- **A locked or unreachable keyring is its own error, never "not signed in"** (cli-core 3.22.1, cli-base 3.8.1). The
+  command fails with `provider_unavailable` and reason `credentials.unreachable` (exit 12) and asks to unlock the
+  keyring. It was `configuration_error` with `keyring.unreachable` (exit 3). A CLI made from the template gets this
+  at its next bump. Watch for: a script that matched the old reason or exit 3 must match the new ones.
+
+### Fixed
+
+- **A schedule keeps the credential storage it was made with**, and **`session start --credential-storage` help**
+  says that `keyring` is the keyring only and `file` the file only, with the keyring and a private file behind it
+  when left out. The help said `keyring` falls back to a file by itself.
+
 ## 0.42.0 — 09.12.2026
 
 ### Added
