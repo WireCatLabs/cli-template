@@ -9,6 +9,7 @@ import type { Readable, Writable } from "node:stream"
 import { promisify } from "node:util"
 import {
   ACCOUNT_FILES,
+  contractExceptions,
   OFF_SAMPLE,
   ownsAccount,
   SITE_WIRING,
@@ -858,6 +859,8 @@ export const runNew = async (
     for (const path of seeds)
       await writeOut(target, path, await readFile(join(source.root, "kit/seeds/config", seedOf(loaded, path))))
   }
+  const exceptions = offSample ? contractExceptions(category) : undefined
+  if (exceptions) await writeOut(target, "lint/contract-exceptions.json", exceptions)
   if (!rendered.has("AGENTS.md")) await writeOut(target, "AGENTS.md", withReference("", category))
   await writeOut(target, "docs/dev/DESIGN.md", designDoc(names, answers, !offSample))
   await writeOut(target, "config/parity-groups.json", `${JSON.stringify(parityGroups(names.command), null, 2)}\n`)

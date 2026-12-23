@@ -119,6 +119,8 @@ read before the CLI has `node_modules`: its import resolves to the kit's own cli
   cut-list case on purpose: describe the paging in the API description or an override. A tracker's
   `src/tracker-contracts.test.ts` checks the source against the generated API and syncs through the CLI over a fake
   of the schema.
+- A CLI made without the sample gets `lint/contract-exceptions.json` with the cli-core contracts of its category it does
+  not run yet: `cli-dev lint` asks for each one or a reason. Delete an entry when a test runs its contract.
 - WordPress: `spec: { kind: "wp-json", from: "https://<plain install>/wp-json/", version: "6.9.4" }` with
   `auth: { preset: "app-password", verify: { operation: "getWpV2UsersMe", id: "id", name: "name" } }`, the two only
   together. `new` saves the index the way `pnpm spec:sync` does (cli-base `syncWpJson`), from a plain install, as the

@@ -239,6 +239,49 @@ export const SOURCE_SEEDS = {
 }
 export type SourceKind = keyof typeof SOURCE_SEEDS
 
+const API_ONLY = "Not built yet: new made only the sign-in and the api group. Run it once the CLI has this part."
+
+/**
+ * cli-core's contracts of a category that a CLI made without the sample does not run yet. `cli-dev lint` asks for each
+ * from the first pull request, and refuses an exception once a test calls the contract. A crm source brings its own file.
+ */
+const NOT_RUN_YET: Readonly<Record<string, { contracts: string[]; reason: string }>> = {
+  tracker: {
+    contracts: ["trackerWriteContract"],
+    reason:
+      "The source wirecat.config.ts describes only reads; the CLI mounts no write commands until it has a writer.",
+  },
+  messenger: { contracts: ["contractCases"], reason: API_ONLY },
+  mail: { contracts: ["mailSourceContract", "mailSyncContract"], reason: API_ONLY },
+  files: { contracts: ["documentCommandsContract", "documentSourceContract"], reason: API_ONLY },
+  calendar: {
+    contracts: ["calendarSourceContract", "calendarSyncContract", "calendarWriterContract"],
+    reason: API_ONLY,
+  },
+  meetings: {
+    contracts: [
+      "recordingTransferStorageContract",
+      "recordingSyncCheckpointStoreContract",
+      "eventStoreContract",
+      "meetingManagementContract",
+      "meetingTranscriptStoreContract",
+    ],
+    reason: API_ONLY,
+  },
+}
+
+export const contractExceptions = (category: string): string | undefined => {
+  const entry = NOT_RUN_YET[category]
+  return (
+    entry &&
+    `${JSON.stringify(
+      entry.contracts.map((contract) => ({ contract, reason: entry.reason })),
+      null,
+      2,
+    )}\n`
+  )
+}
+
 /** What a source's `sync` keeps, so the pages name the commands a config's category adds, not only `api`. */
 export const SOURCE_COPY: Readonly<Record<SourceKind, string>> = {
   crm: "the people, organizations and deals",
