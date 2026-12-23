@@ -254,6 +254,31 @@ describe("new --from-config", () => {
     await expect(loadCliConfig(join(cwd, "wirecat.config.ts"))).rejects.toThrow("a source needs auth")
   })
 
+  it("excepts the category's contracts a CLI without the sample does not run yet", async () => {
+    const cwd = tempDir("from-config-mail")
+    const mail = CONFIG.replace('category: "other",', 'category: "mail",').replace(
+      "auth: { preset },",
+      'auth: { preset, verify: { operation: "listNotes", id: "id", name: "name" } },',
+    )
+    writeFileSync(join(cwd, "wirecat.config.ts"), mail)
+    const loaded = await loadCliConfig(join(cwd, "wirecat.config.ts"))
+
+    await runNew(
+      cwd,
+      await loadSource(join(import.meta.dirname, "../..")),
+      configArgs(loaded.config, { flags: ANSWERS }),
+      io(),
+      fetch,
+      loaded,
+    )
+
+    expect(existsSync(join(cwd, "acme-cli/src/sample"))).toBe(false)
+    expect(JSON.parse(read(join(cwd, "acme-cli"), "lint/contract-exceptions.json"))).toEqual([
+      expect.objectContaining({ contract: "mailSourceContract" }),
+      expect.objectContaining({ contract: "mailSyncContract" }),
+    ])
+  })
+
   it("refuses a tracker source over an OpenAPI description", async () => {
     const cwd = tempDir("from-config-tracker-openapi")
     writeFileSync(
